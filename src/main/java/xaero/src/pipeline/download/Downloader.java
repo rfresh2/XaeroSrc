@@ -1,5 +1,8 @@
 package xaero.src.pipeline.download;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.http.HttpRequest;
@@ -10,6 +13,7 @@ import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 
 public class Downloader {
+    private static final Logger log = LoggerFactory.getLogger(Downloader.class);
     private final HttpClientUtil http;
 
     public Downloader(HttpClientUtil http) {
@@ -18,9 +22,11 @@ public class Downloader {
 
     public Path downloadIfMissing(String url, Path target) throws IOException, InterruptedException {
         if (Files.exists(target) && Files.size(target) > 0) {
+            log.debug("cache hit: {}", target);
             return target;
         }
 
+        log.info("downloading {} -> {}", url, target);
         Files.createDirectories(target.getParent());
 
         HttpRequest request = http.newRequest(url, Duration.ofMinutes(2)).build();

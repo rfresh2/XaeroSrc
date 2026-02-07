@@ -4,6 +4,8 @@ import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.lib.*;
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -12,6 +14,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 
 public final class GitRepoWriter {
+    private static final Logger log = LoggerFactory.getLogger(GitRepoWriter.class);
     private final Path repoDir;
     private final Git git;
 
@@ -43,12 +46,14 @@ public final class GitRepoWriter {
                         .call();
                 startPoint = resolve("HEAD");
             }
+            log.info("git create branch {} from {}", branchName, startPoint.getName());
             git.checkout()
                     .setName(branchName)
                     .setCreateBranch(true)
                     .setStartPoint(startPoint.getName())
                     .call();
         } else {
+            log.debug("git checkout branch {}", branchName);
             git.checkout().setName(branchName).call();
         }
     }
@@ -58,6 +63,7 @@ public final class GitRepoWriter {
     }
 
     public void clearWorkingTree() throws IOException {
+        log.debug("git clear working tree {}", repoDir);
         Path gitDir = repoDir.resolve(".git");
         try (var stream = Files.walk(repoDir)) {
             stream.filter(path -> !path.equals(repoDir))
@@ -78,6 +84,7 @@ public final class GitRepoWriter {
     }
 
     public void copyFrom(Path sourceDir) throws IOException {
+        log.debug("git copy from {}", sourceDir);
         try (var stream = Files.walk(sourceDir)) {
             stream.forEach(src -> {
                 if (Files.isDirectory(src)) {
@@ -96,6 +103,7 @@ public final class GitRepoWriter {
     }
 
     public void commitAll(String message) throws GitAPIException {
+        log.info("git commit {}", message);
         git.add().addFilepattern(".").call();
         git.add().addFilepattern(".").setUpdate(true).call();
         PersonIdent ident = new PersonIdent("xaerosrc", "xaerosrc@local", Instant.now(), ZoneId.systemDefault());

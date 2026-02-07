@@ -5,6 +5,8 @@ import net.fabricmc.mappingio.adapter.MappingSourceNsSwitch;
 import net.fabricmc.mappingio.format.proguard.ProGuardFileReader;
 import net.fabricmc.mappingio.format.tiny.Tiny2FileWriter;
 import net.fabricmc.mappingio.tree.MemoryMappingTree;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import xaero.src.pipeline.ArtifactPaths;
 import xaero.src.pipeline.download.Downloader;
 import xaero.src.pipeline.download.MojangMetadata;
@@ -16,6 +18,7 @@ import java.nio.file.Path;
 
 public final class MappingsService {
     private static final String INTERMEDIARY_BASE = "https://maven.fabricmc.net/net/fabricmc/intermediary/";
+    private static final Logger log = LoggerFactory.getLogger(MappingsService.class);
 
     private final Downloader downloader;
 
@@ -24,8 +27,10 @@ public final class MappingsService {
     }
 
     public Path prepareIntermediaryToMojmap(String mcVersion, MojangMetadata.VersionDetails details, ArtifactPaths artifacts) throws Exception {
+        log.info("mappings start (MC {})", mcVersion);
         Path output = artifacts.mappingsDir().resolve(mcVersion + "-intermediary-to-mojmap.tiny");
         if (Files.exists(output) && Files.size(output) > 0) {
+            log.debug("mappings cache hit (MC {})", mcVersion);
             return output;
         }
 
@@ -53,6 +58,7 @@ public final class MappingsService {
             tree.accept(new MappingSourceNsSwitch(writer, "intermediary", true));
         }
 
+        log.info("mappings done (MC {})", mcVersion);
         return output;
     }
 

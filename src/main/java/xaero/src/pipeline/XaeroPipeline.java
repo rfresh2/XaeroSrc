@@ -1,6 +1,8 @@
 package xaero.src.pipeline;
 
 import org.eclipse.jgit.lib.ObjectId;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import xaero.src.config.Config;
 import xaero.src.model.NodeGraph;
 import xaero.src.model.NodeSpec;
@@ -24,6 +26,7 @@ import static xaero.src.util.FilesUtil.listJars;
 public class XaeroPipeline {
     protected final Config config;
     private final ArtifactPaths artifacts;
+    private static final Logger log = LoggerFactory.getLogger(XaeroPipeline.class);
 
     public XaeroPipeline(Config config) {
         this.config = config;
@@ -31,17 +34,20 @@ public class XaeroPipeline {
     }
 
     public void run() {
+        log.info("pipeline start (nodes {})", config.nodes().size());
         if (config.clearCacheOnStart()) {
             try {
                 deleteTree(artifacts.root());
+                log.info("cache cleared at {}", artifacts.root());
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
         }
         NodeGraph graph = NodeGraph.build(config.nodes());
         List<BranchPlan> plans = BranchPlanner.planByMcVersion(graph.topoOrder());
+        log.info("pipeline planned branches {}", plans.size());
 
-        xaero.src.pipeline.download.HttpClientUtil http = new xaero.src.pipeline.download.HttpClientUtil(config.userAgent(), config.apiToken());
+        HttpClientUtil http = new HttpClientUtil(config.userAgent(), config.apiToken());
         Downloader downloader = new Downloader(http);
         MojangMetadataClient metadataClient = new MojangMetadataClient(http);
         MinecraftDownloader mcDownloader = new MinecraftDownloader(metadataClient, downloader);
@@ -65,8 +71,10 @@ public class XaeroPipeline {
         }
 
         for (BranchPlan plan : plans) {
+            log.info("branch plan start (MC {} nodes {})", plan.mcVersion(), plan.nodes().size());
             for (NodeSpec node : plan.nodes()) {
                 try {
+                    log.info("node start {} (MC {})", node.id(), node.mcVersion());
                     MinecraftArtifacts mcArtifacts = mcCache.computeIfAbsent(node.mcVersion(), mc -> {
                         try {
                             return mcDownloader.download(mc, artifacts);
@@ -119,20 +127,35 @@ public class XaeroPipeline {
                     ModArtifacts mods = new ModArtifacts(
                             artifacts.modsDir().resolve("minimap").resolve(node.mcVersion() + "-" + node.minimapVersion() + ".jar"),
                             artifacts.modsDir().resolve("worldmap").resolve(node.mcVersion() + "-" + node.worldmapVersion() + ".jar"),
-                            node.xaerolibVersion() == null ? null : artifacts.modsDir().resolve("xaerolib").resolve(node.mcVersion() + "-" + node.xaerolibVersion() + ".jar")
+                            null
                     );
+
+                    XaerolibBundledResolver.Resolution bundledXaerolib;
+                    try {
+                        bundledXaerolib = XaerolibBundledResolver.resolve(
+                                List.of(mods.minimapJar(), mods.worldmapJar()),
+                                artifacts.modsDir().resolve("xaerolib")
+                        );
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                    Path xaerolibJar = bundledXaerolib == null ? null : bundledXaerolib.jarPath();
+                    String xaerolibVersion = bundledXaerolib == null ? null : bundledXaerolib.version();
+                    if (xaerolibVersion != null) {
+                        log.info("bundled xaerolib {} detected for {}", xaerolibVersion, node.id());
+                    }
 
                     Path remappedMinimap = artifacts.remappedDir().resolve("minimap").resolve(node.id() + "-minimap.jar");
                     Path remappedWorldmap = artifacts.remappedDir().resolve("worldmap").resolve(node.id() + "-worldmap.jar");
-                    Path remappedXaerolib = node.xaerolibVersion() == null ? null : artifacts.remappedDir().resolve("xaerolib").resolve(node.id() + "-xaerolib.jar");
+                    Path remappedXaerolib = xaerolibJar == null ? null : artifacts.remappedDir().resolve("xaerolib").resolve(node.id() + "-xaerolib.jar");
 
                     try {
-                        if (mods.xaerolibJar() != null) {
-                            remapper.remapJar(mods.xaerolibJar(), remappedXaerolib, mappingsTiny, libClasspath);
+                        if (xaerolibJar != null) {
+                            remapper.remapJar(xaerolibJar, remappedXaerolib, mappingsTiny, libClasspath);
                         }
                         List<Path> modClasspath = new java.util.ArrayList<>(libClasspath);
-                        if (mods.xaerolibJar() != null) {
-                            modClasspath.add(mods.xaerolibJar());
+                        if (xaerolibJar != null) {
+                            modClasspath.add(xaerolibJar);
                         }
                         remapper.remapJar(mods.minimapJar(), remappedMinimap, mappingsTiny, modClasspath);
                         remapper.remapJar(mods.worldmapJar(), remappedWorldmap, mappingsTiny, modClasspath);
@@ -170,8 +193,8 @@ public class XaeroPipeline {
                         }
                         merger.mergeToGradleProject(staging, decompiledList);
                         List<Path> jarPaths;
-                        if (mods.xaerolibJar() != null) {
-                            jarPaths = List.of(mods.xaerolibJar(), mods.minimapJar(), mods.worldmapJar());
+                        if (xaerolibJar != null) {
+                            jarPaths = List.of(xaerolibJar, mods.minimapJar(), mods.worldmapJar());
                         } else {
                             jarPaths = List.of(mods.minimapJar(), mods.worldmapJar());
                         }
@@ -197,8 +220,7 @@ public class XaeroPipeline {
                         repoWriter.checkoutBranch(branchName, startPoint);
                         repoWriter.clearWorkingTree();
                         repoWriter.copyFrom(staging);
-                        repoWriter.commitAll("Xaero " + node.mcVersion() + " worldmap " + node.worldmapVersion() + " minimap " + node.minimapVersion()
-                                + (node.xaerolibVersion() == null ? "" : " xaerolib " + node.xaerolibVersion()));
+                        repoWriter.commitAll("WM%s MM%s".formatted(node.worldmapVersion(), node.minimapVersion()));
                         ObjectId commitId = repoWriter.resolve("HEAD");
                         branchHeads.put(node.mcVersion(), commitId);
                         nodeCommits.put(node.id(), commitId);
@@ -206,13 +228,14 @@ public class XaeroPipeline {
                         throw new RuntimeException(e);
                     }
 
-                    System.out.println("[pipeline] remapped + decompiled + committed " + node.id() + " (MC " + mcArtifacts.mcVersion() + ")");
+                    log.info("pipeline committed {} (MC {})", node.id(), mcArtifacts.mcVersion());
                 } catch (RuntimeException ex) {
                     throw ex;
                 }
             }
         }
 
+        log.info("pipeline done");
         repoWriter.close();
     }
 

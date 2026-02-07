@@ -6,9 +6,20 @@ import org.junit.jupiter.api.Test;
 import xaero.src.config.Config;
 import xaero.src.model.NodeChain;
 import xaero.src.model.NodeSpec;
+import xaero.src.modrinth.ModrinthClient;
+import xaero.src.modrinth.ModrinthGraphBuilder;
+import xaero.src.modrinth.ModrinthVersion;
+import xaero.src.pipeline.download.Downloader;
+import xaero.src.pipeline.download.HttpClientUtil;
+import xaero.src.pipeline.download.ModDownloader;
+import xaero.src.pipeline.download.XaerolibBundledResolver;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -20,6 +31,7 @@ public class FullPipelineIntegrationTest {
         deleteTree(Path.of("build", "tmp", "full-pipeline-output"));
         deleteTree(Path.of("build", "tmp", "full-pipeline-output-two"));
         deleteTree(Path.of("build", "tmp", "full-pipeline-with-branching"));
+        deleteTree(Path.of("build", "tmp", "full-pipeline-modrinth-cache"));
         deleteTree(Path.of("build", "staging"));
         deleteTree(Path.of("build", "artifacts"));
     }
@@ -200,6 +212,75 @@ public class FullPipelineIntegrationTest {
 
     }
 
+    @Test
+    @Tag("integration")
+    public void extractsBundledXaerolibFromKnownCombo() throws Exception {
+        assumeNetworkTestsEnabled();
+        Path base = Path.of("build", "tmp", "xaerolib-bundled-real");
+        Files.createDirectories(base);
+
+        NodeSpec node = NodeSpec.builder()
+                .mcVersion("1.20.1")
+                .worldmapVersion("1.40.10")
+                .minimapVersion("25.3.9")
+                .build();
+
+        ArtifactPaths artifacts = new ArtifactPaths(base.resolve("artifacts"));
+        HttpClientUtil http = new HttpClientUtil("XaeroSrc/1.0", System.getenv("XAERO_API_TOKEN"));
+        Downloader downloader = new Downloader(http);
+        ModDownloader modDownloader = new ModDownloader(downloader);
+        modDownloader.download(node, artifacts);
+
+        XaerolibBundledResolver.Resolution resolution = XaerolibBundledResolver.resolve(
+                List.of(
+                        artifacts.modsDir().resolve("minimap").resolve(node.mcVersion() + "-" + node.minimapVersion() + ".jar"),
+                        artifacts.modsDir().resolve("worldmap").resolve(node.mcVersion() + "-" + node.worldmapVersion() + ".jar")
+                ),
+                artifacts.modsDir().resolve("xaerolib")
+        );
+
+        assertTrue(resolution != null);
+        assertTrue(Files.exists(resolution.jarPath()));
+        org.junit.jupiter.api.Assertions.assertEquals("1.1.0", resolution.version());
+    }
+
+    @Test
+    @Tag("integration")
+    public void runsPipelineFromCachedModrinthVersions() throws Exception {
+        assumeNetworkTestsEnabled();
+        Path base = Path.of("build", "tmp", "full-pipeline-modrinth-cache");
+        Path cacheDir = base.resolve("modrinth-cache");
+        writeModrinthCache(cacheDir, "xaeros-world-map", "/modrinth/worldmap.json");
+        writeModrinthCache(cacheDir, "xaeros-minimap", "/modrinth/minimap.json");
+
+        Config config = new Config(base.resolve("output"));
+        config.putFabricApiVersion("1.20.1", "0.92.7");
+        config.putFabricApiVersion("1.20.4", "0.97.3");
+
+        HttpClientUtil http = new HttpClientUtil("XaeroSrc/1.0", System.getenv("XAERO_API_TOKEN"));
+        ModrinthClient modrinth = new ModrinthClient(http, cacheDir);
+        ModrinthVersion[] worldmap = modrinth.fetchProjectVersions("xaeros-world-map", ModrinthClient.CachePolicy.REQUIRE_CACHE);
+        ModrinthVersion[] minimap = modrinth.fetchProjectVersions("xaeros-minimap", ModrinthClient.CachePolicy.REQUIRE_CACHE);
+
+        ModrinthGraphBuilder builder = new ModrinthGraphBuilder(Arrays.asList(worldmap), Arrays.asList(minimap))
+                .pairingWindow(Duration.ofDays(1))
+                .allowedVersionTypes(Set.of("release"));
+
+        List<NodeSpec> nodes = builder.build(List.of("1.20.1", "1.20.4"));
+        for (NodeSpec node : nodes) {
+            config.addNode(node);
+        }
+
+        XaeroPipeline pipeline = new XaeroPipeline(config);
+        pipeline.run();
+
+        Path repoDir = config.outputDir();
+        assertTrue(repoDir.resolve(".git").toFile().exists());
+        assertTrue(repoDir.resolve("src/main/java").toFile().exists());
+        assertTrue(repoDir.resolve("src/main/resources").toFile().exists());
+        assertTrue(repoDir.resolve("src/main/resources/fabric.mod.json").toFile().exists());
+    }
+
     private static void deleteTree(Path root) throws Exception {
         if (!Files.exists(root)) {
             return;
@@ -220,5 +301,16 @@ public class FullPipelineIntegrationTest {
         String env = System.getenv("XAEROSRC_RUN_NETWORK_TESTS");
         String prop = System.getProperty("xaerosrc.runNetworkTests");
         assumeTrue("true".equalsIgnoreCase(env) || "true".equalsIgnoreCase(prop));
+    }
+
+    private static void writeModrinthCache(Path cacheRoot, String slug, String resource) throws Exception {
+        Path target = cacheRoot.resolve(slug).resolve("versions.json");
+        Files.createDirectories(target.getParent());
+        try (var stream = FullPipelineIntegrationTest.class.getResourceAsStream(resource)) {
+            if (stream == null) {
+                throw new IllegalStateException("Missing resource " + resource);
+            }
+            Files.copy(stream, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
     }
 }

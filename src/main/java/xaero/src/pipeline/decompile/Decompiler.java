@@ -6,6 +6,8 @@ import net.fabricmc.loom.util.FileSystemUtil;
 import org.jetbrains.java.decompiler.main.Fernflower;
 import org.jetbrains.java.decompiler.main.decompiler.PrintStreamLogger;
 import org.jetbrains.java.decompiler.main.extern.IFernflowerPreferences;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.OutputStream;
 import java.io.PrintStream;
@@ -17,9 +19,11 @@ import java.util.Map;
 
 public final class Decompiler {
     private static final PrintStream NULL_LOGGER = new PrintStream(OutputStream.nullOutputStream());
+    private static final Logger log = LoggerFactory.getLogger(Decompiler.class);
 
     public void decompileJar(Path inputJar, Path outputJar, List<Path> classpath, Path mappingsTiny) throws Exception {
         if (Files.exists(outputJar) && Files.size(outputJar) > 22) {
+            log.debug("decompile cache hit: {}", outputJar);
             return;
         }
         if (Files.exists(outputJar)) {
@@ -41,6 +45,7 @@ public final class Decompiler {
             options.put(IFabricJavadocProvider.PROPERTY_NAME, new TinyJavadocProvider(mappingsTiny.toFile()));
         }
 
+        log.info("decompile {} -> {}", inputJar.getFileName(), outputJar.getFileName());
         try (FileSystemUtil.Delegate decompiledJar = FileSystemUtil.getJarFileSystem(outputJar, true)) {
             Path targetRoot = decompiledJar.get().getRootDirectories().iterator().next();
             Fernflower ff = new Fernflower(new FFResultSaver(targetRoot), options, new PrintStreamLogger(NULL_LOGGER));

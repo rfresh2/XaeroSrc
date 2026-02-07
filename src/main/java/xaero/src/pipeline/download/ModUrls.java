@@ -37,8 +37,5 @@ public final class ModUrls {
             .formatted(mcVersion, worldmapVersion, mcVersion, worldmapVersion);
     }
 
-    public static String xaerolibUrl(String mcVersion, String xaerolibVersion) {
-        return "https://maven.2b2t.vc/xaero/xaero/lib/xaerolib-fabric-%s/%s/xaerolib-fabric-%s-%s.jar"
-            .formatted(mcVersion, xaerolibVersion, mcVersion, xaerolibVersion);
-    }
+    // Xaerolib is now resolved via bundled jars inside minimap/worldmap when present.
 }

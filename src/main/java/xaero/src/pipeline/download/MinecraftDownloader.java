@@ -1,5 +1,7 @@
 package xaero.src.pipeline.download;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import xaero.src.pipeline.ArtifactPaths;
 import xaero.src.pipeline.download.MojangMetadata.Download;
 import xaero.src.pipeline.download.MojangMetadata.VersionDetails;
@@ -10,6 +12,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 public final class MinecraftDownloader {
+    private static final Logger log = LoggerFactory.getLogger(MinecraftDownloader.class);
     private final MojangMetadataSource metadataClient;
     private final Downloader downloader;
 
@@ -19,6 +22,7 @@ public final class MinecraftDownloader {
     }
 
     public MinecraftArtifacts download(String mcVersion, ArtifactPaths artifacts) throws Exception {
+        log.info("minecraft download start (MC {})", mcVersion);
         VersionManifest manifest = metadataClient.fetchManifest();
         VersionRef ref = manifest.versions.stream()
                 .filter(v -> mcVersion.equals(v.id))
@@ -36,6 +40,7 @@ public final class MinecraftDownloader {
             downloader.downloadIfMissing(library.url(), target);
         }
 
+        log.info("minecraft download done (MC {})", mcVersion);
         return new MinecraftArtifacts(mcVersion, clientJar, artifacts.librariesDir(), details.javaVersion.majorVersion);
     }
 }

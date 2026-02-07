@@ -36,10 +36,8 @@ public class PipelineOfflineIntegrationTest {
                 .mcVersion("1.20.1")
                 .worldmapVersion("1.0")
                 .minimapVersion("1.0")
-                .xaerolibVersion("1.0")
                 .worldmapUrl("https://example.test/worldmap.jar")
                 .minimapUrl("https://example.test/minimap.jar")
-                .xaerolibUrl("https://example.test/xaerolib.jar")
                 .build();
         config.addNode(node);
 
@@ -61,11 +59,8 @@ public class PipelineOfflineIntegrationTest {
 
         Path decompiledMinimap = base.resolve("artifacts/decompiled/minimap/" + node.id() + "-minimap.jar");
         Path decompiledWorldmap = base.resolve("artifacts/decompiled/worldmap/" + node.id() + "-worldmap.jar");
-        Path decompiledXaerolib = base.resolve("artifacts/decompiled/xaerolib/" + node.id() + "-xaerolib.jar");
-
         assertTrue(Files.exists(decompiledMinimap));
         assertTrue(Files.exists(decompiledWorldmap));
-        assertTrue(Files.exists(decompiledXaerolib));
     }
 
     @Test
@@ -81,13 +76,11 @@ public class PipelineOfflineIntegrationTest {
                 .mcVersion("1.20.1")
                 .worldmapVersion("1.0")
                 .minimapVersion("1.0")
-                .xaerolibVersion("1.0")
                 .build();
         NodeSpec node2 = NodeSpec.builder()
                 .mcVersion("1.20.1")
                 .worldmapVersion("1.1")
                 .minimapVersion("1.1")
-                .xaerolibVersion("1.0")
                 .parent(node1)
                 .build();
         config.addNode(node1);
@@ -167,15 +160,12 @@ public class PipelineOfflineIntegrationTest {
 
         Path minimapJar = artifactsDir.resolve("minimap.jar");
         Path worldmapJar = artifactsDir.resolve("worldmap.jar");
-        Path xaerolibJar = artifactsDir.resolve("xaerolib.jar");
         Path mappingsTiny = artifactsDir.resolve("mappings.tiny");
         Path intermediaryJar = artifactsDir.resolve("intermediary-1.20.1-v2.jar");
         Path clientJar = artifactsDir.resolve("client.jar");
 
         writeDummyClassJar(minimapJar, "a/A");
         writeDummyClassJar(worldmapJar, "a/B");
-        writeDummyClassJar(xaerolibJar, "a/C");
-
         String mapping = "tiny\t2\t0\tintermediary\tnamed\n" +
                 "c\ta/A\tnet/example/Minimap\n" +
                 "c\ta/B\tnet/example/Worldmap\n" +
@@ -197,15 +187,10 @@ public class PipelineOfflineIntegrationTest {
     private static void registerNodeDownloads(InMemoryDownloader downloader, NodeSpec node, Path artifactsDir) throws Exception {
         byte[] minimap = Files.readAllBytes(artifactsDir.resolve("minimap.jar"));
         byte[] worldmap = Files.readAllBytes(artifactsDir.resolve("worldmap.jar"));
-        byte[] xaerolib = Files.readAllBytes(artifactsDir.resolve("xaerolib.jar"));
         String minimapUrl = node.minimapUrl() != null ? node.minimapUrl() : ModUrls.minimapUrl(node.mcVersion(), node.minimapVersion());
         String worldmapUrl = node.worldmapUrl() != null ? node.worldmapUrl() : ModUrls.worldmapUrl(node.mcVersion(), node.worldmapVersion());
         downloader.put(minimapUrl, minimap);
         downloader.put(worldmapUrl, worldmap);
-        if (node.xaerolibVersion() != null) {
-            String xaerolibUrl = node.xaerolibUrl() != null ? node.xaerolibUrl() : ModUrls.xaerolibUrl(node.mcVersion(), node.xaerolibVersion());
-            downloader.put(xaerolibUrl, xaerolib);
-        }
     }
 
     private static void registerMcArtifacts(InMemoryDownloader downloader, Path artifactsDir, Path cacheRoot, List<String> mcVersions) throws Exception {

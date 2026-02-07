@@ -1,6 +1,8 @@
 package xaero.src.pipeline.decompile;
 
 import net.fabricmc.loom.util.FileSystemUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -11,8 +13,10 @@ import java.util.Comparator;
 import java.util.List;
 
 public final class DecompiledMerger {
+    private static final Logger log = LoggerFactory.getLogger(DecompiledMerger.class);
 
     public void mergeToGradleProject(Path outputRoot, List<Path> decompiledJars) throws IOException {
+        log.info("merge decompiled sources -> {}", outputRoot);
         Path javaRoot = outputRoot.resolve("src/main/java");
         Path resourcesRoot = outputRoot.resolve("src/main/resources");
         Files.createDirectories(javaRoot);
@@ -30,6 +34,7 @@ public final class DecompiledMerger {
     }
 
     public void copyResourcesFromJars(Path resourcesRoot, List<Path> sourceJars) throws IOException {
+        log.info("copy jar resources -> {}", resourcesRoot);
         Files.createDirectories(resourcesRoot);
         for (Path jar : sourceJars) {
             if (jar == null) {

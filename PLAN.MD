@@ -93,9 +93,31 @@ Build a pipeline that downloads, remaps (intermediary -> mojmap), decompiles, an
 5. **Merge outputs + gradle template injection**
 6. **Git repo writer with DAG commits**
 7. **Validation tooling**
+8. **Modrinth graph generation + pairing**
 
 ## Open Questions (Need Clarification)
-1. None outstanding for the initial implementation.
+1. Should the pairing window (currently 1 day) be configurable per MC version, or is a single global window acceptable?
+2. For Modrinth filtering: should we consider only `release` version types, or allow `beta`/`alpha` for certain MC versions?
+
+## Modrinth Graph Generation (New Feature)
+1. **Fetch + Cache Modrinth Data**
+   - Call Modrinth API for `xaeros-world-map` and `xaeros-minimap` versions.
+   - Cache JSON under `artifact-store/modrinth/<project>/versions.json`.
+   - Rate limit to 1 request/sec (soft limit), with an option to force refresh or require cache.
+2. **Normalize + Filter Releases**
+   - Filter by `game_versions` containing target MC version.
+   - Filter by loader = `fabric`.
+   - Filter by version type (default `release`).
+3. **Pair Releases**
+   - Combine worldmap + minimap releases that are within a 1-day window.
+   - Walk in chronological order and create a “latest available pair” at each release event.
+4. **Build Node Chains**
+   - For each MC version, create a linear chain of nodes from paired releases.
+   - Xaerolib is resolved later from bundled jars when present (not via Modrinth metadata).
+5. **Cross-MC Branching**
+   - For each MC version after the first, branch from the most recent node in the previous MC version that is at or before the new MC version’s first pair time.
+6. **Pipeline Integration**
+   - Convert generated nodes to `NodeSpec` list and feed into the existing pipeline.
 
 ## Resolved Inputs
 - Fabric API version mapping (make this easy to extend):

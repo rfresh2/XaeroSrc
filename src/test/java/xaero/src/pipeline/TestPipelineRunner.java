@@ -80,16 +80,27 @@ public final class TestPipelineRunner {
                 ModArtifacts mods = new ModArtifacts(
                         artifacts.modsDir().resolve("minimap").resolve(node.mcVersion() + "-" + node.minimapVersion() + ".jar"),
                         artifacts.modsDir().resolve("worldmap").resolve(node.mcVersion() + "-" + node.worldmapVersion() + ".jar"),
-                        node.xaerolibVersion() == null ? null : artifacts.modsDir().resolve("xaerolib").resolve(node.mcVersion() + "-" + node.xaerolibVersion() + ".jar")
+                        null
                 );
+
+                XaerolibBundledResolver.Resolution bundledXaerolib;
+                try {
+                    bundledXaerolib = XaerolibBundledResolver.resolve(
+                            List.of(mods.minimapJar(), mods.worldmapJar()),
+                            artifacts.modsDir().resolve("xaerolib")
+                    );
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+                Path xaerolibJar = bundledXaerolib == null ? null : bundledXaerolib.jarPath();
 
                 Path remappedMinimap = artifacts.remappedDir().resolve("minimap").resolve(node.id() + "-minimap.jar");
                 Path remappedWorldmap = artifacts.remappedDir().resolve("worldmap").resolve(node.id() + "-worldmap.jar");
-                Path remappedXaerolib = node.xaerolibVersion() == null ? null : artifacts.remappedDir().resolve("xaerolib").resolve(node.id() + "-xaerolib.jar");
+                Path remappedXaerolib = xaerolibJar == null ? null : artifacts.remappedDir().resolve("xaerolib").resolve(node.id() + "-xaerolib.jar");
 
                 try {
-                    if (mods.xaerolibJar() != null) {
-                        remapper.remapJar(mods.xaerolibJar(), remappedXaerolib, mappingsTiny, libClasspath);
+                    if (xaerolibJar != null) {
+                        remapper.remapJar(xaerolibJar, remappedXaerolib, mappingsTiny, libClasspath);
                     }
                     remapper.remapJar(mods.minimapJar(), remappedMinimap, mappingsTiny, libClasspath);
                     remapper.remapJar(mods.worldmapJar(), remappedWorldmap, mappingsTiny, libClasspath);

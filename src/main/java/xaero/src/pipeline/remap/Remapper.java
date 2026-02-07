@@ -3,6 +3,8 @@ package xaero.src.pipeline.remap;
 import net.fabricmc.tinyremapper.OutputConsumerPath;
 import net.fabricmc.tinyremapper.TinyRemapper;
 import net.fabricmc.tinyremapper.TinyUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -11,6 +13,7 @@ import java.util.regex.Pattern;
 
 public final class Remapper {
     private static final Pattern MC_LV_PATTERN = Pattern.compile("\\$\\$\\d+");
+    private static final Logger log = LoggerFactory.getLogger(Remapper.class);
 
     public void remapJar(Path inputJar, Path outputJar, Path mappingsTiny, List<Path> classpath) throws Exception {
         remapJar(inputJar, outputJar, mappingsTiny, "intermediary", "named", classpath);
@@ -18,6 +21,7 @@ public final class Remapper {
 
     public void remapJar(Path inputJar, Path outputJar, Path mappingsTiny, String fromNs, String toNs, List<Path> classpath) throws Exception {
         if (Files.exists(outputJar) && Files.size(outputJar) > 22) {
+            log.debug("remap cache hit: {}", outputJar);
             return;
         }
         if (Files.exists(outputJar)) {
@@ -25,6 +29,7 @@ public final class Remapper {
         }
         Files.createDirectories(outputJar.getParent());
 
+        log.info("remap {} -> {}", inputJar.getFileName(), outputJar.getFileName());
         TinyRemapper remapper = TinyRemapper.newRemapper()
                 .renameInvalidLocals(true)
                 .rebuildSourceFilenames(true)

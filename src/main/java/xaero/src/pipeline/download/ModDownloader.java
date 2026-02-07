@@ -1,11 +1,14 @@
 package xaero.src.pipeline.download;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import xaero.src.model.NodeSpec;
 import xaero.src.pipeline.ArtifactPaths;
 
 import java.nio.file.Path;
 
 public final class ModDownloader {
+    private static final Logger log = LoggerFactory.getLogger(ModDownloader.class);
     private final Downloader downloader;
 
     public ModDownloader(Downloader downloader) {
@@ -14,6 +17,7 @@ public final class ModDownloader {
 
     public ModArtifacts download(NodeSpec node, ArtifactPaths artifacts) throws Exception {
         String mc = node.mcVersion();
+        log.info("mod download start (MC {} worldmap {} minimap {})", mc, node.worldmapVersion(), node.minimapVersion());
 
         Path minimapJar = artifacts.modsDir().resolve("minimap").resolve(mc + "-" + node.minimapVersion() + ".jar");
         Path worldmapJar = artifacts.modsDir().resolve("worldmap").resolve(mc + "-" + node.worldmapVersion() + ".jar");
@@ -24,13 +28,7 @@ public final class ModDownloader {
         downloader.downloadIfMissing(minimapUrl, minimapJar);
         downloader.downloadIfMissing(worldmapUrl, worldmapJar);
 
-        Path xaerolibJar = null;
-        if (node.xaerolibVersion() != null) {
-            xaerolibJar = artifacts.modsDir().resolve("xaerolib").resolve(mc + "-" + node.xaerolibVersion() + ".jar");
-            String xaerolibUrl = node.xaerolibUrl() != null ? node.xaerolibUrl() : ModUrls.xaerolibUrl(mc, node.xaerolibVersion());
-            downloader.downloadIfMissing(xaerolibUrl, xaerolibJar);
-        }
-
-        return new ModArtifacts(minimapJar, worldmapJar, xaerolibJar);
+        log.info("mod download done (MC {} worldmap {} minimap {})", mc, node.worldmapVersion(), node.minimapVersion());
+        return new ModArtifacts(minimapJar, worldmapJar, null);
     }
 }

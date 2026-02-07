@@ -10,7 +10,7 @@ public final class Config {
     private final Path outputDir;
     private final Path cacheDir;
     private boolean clearCacheOnStart;
-    private String userAgent = "XaeroSrc/1.0 (+https://example.invalid)";
+    private String userAgent = "github/rfresh2 XaeroSrc/1.0.0 (discord: @rfresh)";
     private String apiToken;
     private final Map<String, String> fabricApiVersions;
     private final List<NodeSpec> nodes;

@@ -1,0 +1,189 @@
+[
+  {
+    "game_versions": [
+      "1.20.4"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "kHilLfkO",
+    "project_id": "1bokaNcj",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "25.3.9",
+    "version_number": "fabric-1.20.4-25.3.9",
+    "changelog_url": null,
+    "date_published": "2026-02-06T10:03:14.469704Z",
+    "downloads": 594,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "ZguwyG5w",
+        "hashes": {
+          "sha512": "5c6f1dc3f87e60c3b3832468215c3853f496a816afee37eb8658dc5b2a0eaf6e88ffe802be84de165787d28aedb14966aca777a9a9caf9d4df8f1af4aeaafe0d",
+          "sha1": "21d72f6d6f98e1776ba46107168b313789b01983"
+        },
+        "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/kHilLfkO/xaerominimap-fabric-1.20.4-25.3.9.jar",
+        "filename": "xaerominimap-fabric-1.20.4-25.3.9.jar",
+        "primary": true,
+        "size": 2172449,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      },
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.20",
+      "1.20.1"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "rcRP4SQh",
+    "project_id": "1bokaNcj",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "25.3.9",
+    "version_number": "fabric-1.20.1-25.3.9",
+    "changelog_url": null,
+    "date_published": "2026-02-06T10:02:18.977681Z",
+    "downloads": 6062,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "Gq9Aqjg2",
+        "hashes": {
+          "sha1": "541e40680e01d7a4c7a710a8922f97878a7a02f4",
+          "sha512": "b0fc74979a734cb68987de80a80c11ed8e4f3f35ab8c1cb733032dfbde614901afb84fe90e57fe728900143fbbaf2c40bb08f7f132a546f1dc8069881166b6c2"
+        },
+        "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/rcRP4SQh/xaerominimap-fabric-1.20.1-25.3.9.jar",
+        "filename": "xaerominimap-fabric-1.20.1-25.3.9.jar",
+        "primary": true,
+        "size": 2170413,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      },
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.20.3",
+      "1.20.4"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "a1aPoO3W",
+    "project_id": "1bokaNcj",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "24.1.1",
+    "version_number": "24.1.1_Fabric_1.20.4",
+    "changelog_url": null,
+    "date_published": "2024-04-14T13:58:39.605137Z",
+    "downloads": 188310,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "Xim5ViCA",
+        "hashes": {
+          "sha512": "56812f07d60048ad2b37469202c0c37947634366ac7db5aec46cea8b7f2d942627039bc248a9e7dff0ba33f37df9e4c7598ed9155f58567c651110502113b911",
+          "sha1": "a1945f9b1cf40da18fc107b2940dbccbaeed0112"
+        },
+        "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/a1aPoO3W/Xaeros_Minimap_24.1.1_Fabric_1.20.4.jar",
+        "filename": "Xaeros_Minimap_24.1.1_Fabric_1.20.4.jar",
+        "primary": true,
+        "size": 1474107,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.20",
+      "1.20.1"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "C2jbx7JG",
+    "project_id": "1bokaNcj",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "24.1.1",
+    "version_number": "24.1.1_Fabric_1.20",
+    "changelog_url": null,
+    "date_published": "2024-04-14T13:57:11.363265Z",
+    "downloads": 1432519,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "afvObjnG",
+        "hashes": {
+          "sha1": "dcc117fd0a448a26d30dea8eff1bf2954292c93f",
+          "sha512": "53eba7ee9e9e334567ba28d963e02c342d4df65c3e8875023534f747dcefc118f1838356878d2c9ee48733f7e96350a57ce9a2404c70bae6aa5d10d548d1d25d"
+        },
+        "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/C2jbx7JG/Xaeros_Minimap_24.1.1_Fabric_1.20.jar",
+        "filename": "Xaeros_Minimap_24.1.1_Fabric_1.20.jar",
+        "primary": true,
+        "size": 1531182,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ]
+  }
+]
