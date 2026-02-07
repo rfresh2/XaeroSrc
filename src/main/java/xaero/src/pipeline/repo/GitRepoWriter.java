@@ -1,0 +1,113 @@
+package xaero.src.pipeline.repo;
+
+import org.eclipse.jgit.api.Git;
+import org.eclipse.jgit.api.errors.GitAPIException;
+import org.eclipse.jgit.lib.*;
+import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.ZoneId;
+
+public final class GitRepoWriter {
+    private final Path repoDir;
+    private final Git git;
+
+    public GitRepoWriter(Path repoDir) throws IOException {
+        this.repoDir = repoDir;
+        Files.createDirectories(repoDir);
+        Repository repository = new FileRepositoryBuilder()
+                .setGitDir(repoDir.resolve(".git").toFile())
+                .setWorkTree(repoDir.toFile())
+                .build();
+        if (!repository.getObjectDatabase().exists()) {
+            repository.create(false);
+            RefUpdate head = repository.updateRef(Constants.HEAD);
+            head.link(Constants.R_HEADS + "main");
+        }
+        this.git = new Git(repository);
+    }
+
+    public void checkoutBranch(String branchName, ObjectId startPoint) throws GitAPIException, IOException {
+        Repository repo = git.getRepository();
+        Ref existing = repo.exactRef(Constants.R_HEADS + branchName);
+        if (existing == null) {
+            if (startPoint == null) {
+                // Initialize an empty commit to use as start point
+                git.commit()
+                        .setMessage("init")
+                        .setAllowEmpty(true)
+                        .setSign(false)
+                        .call();
+                startPoint = resolve("HEAD");
+            }
+            git.checkout()
+                    .setName(branchName)
+                    .setCreateBranch(true)
+                    .setStartPoint(startPoint.getName())
+                    .call();
+        } else {
+            git.checkout().setName(branchName).call();
+        }
+    }
+
+    public ObjectId resolve(String ref) throws IOException {
+        return git.getRepository().resolve(ref);
+    }
+
+    public void clearWorkingTree() throws IOException {
+        Path gitDir = repoDir.resolve(".git");
+        try (var stream = Files.walk(repoDir)) {
+            stream.filter(path -> !path.equals(repoDir))
+                    .filter(path -> !path.startsWith(gitDir))
+                    .sorted((a, b) -> {
+                        int cmp = Integer.compare(b.toString().length(), a.toString().length());
+                        if (cmp != 0) return cmp;
+                        return b.toString().compareTo(a.toString());
+                    })
+                    .forEach(path -> {
+                        try {
+                            Files.deleteIfExists(path);
+                        } catch (IOException e) {
+                            throw new RuntimeException(e);
+                        }
+                    });
+        }
+    }
+
+    public void copyFrom(Path sourceDir) throws IOException {
+        try (var stream = Files.walk(sourceDir)) {
+            stream.forEach(src -> {
+                if (Files.isDirectory(src)) {
+                    return;
+                }
+                Path rel = sourceDir.relativize(src);
+                Path dest = repoDir.resolve(rel.toString());
+                try {
+                    Files.createDirectories(dest.getParent());
+                    Files.copy(src, dest, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            });
+        }
+    }
+
+    public void commitAll(String message) throws GitAPIException {
+        git.add().addFilepattern(".").call();
+        git.add().addFilepattern(".").setUpdate(true).call();
+        PersonIdent ident = new PersonIdent("xaerosrc", "xaerosrc@local", Instant.now(), ZoneId.systemDefault());
+        git.commit()
+                .setMessage(message)
+                .setAuthor(ident)
+                .setCommitter(ident)
+                .setSign(false)
+                .call();
+    }
+
+    public void close() {
+        git.close();
+    }
+}

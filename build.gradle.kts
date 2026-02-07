@@ -19,6 +19,7 @@ repositories {
 }
 
 dependencies {
+    implementation("com.google.code.gson:gson:2.11.0")
     implementation("net.fabricmc:fabric-loader:0.18+")
     val asmVersion = "9.9"
     implementation("org.ow2.asm:asm:$asmVersion")
@@ -35,6 +36,8 @@ dependencies {
     implementation("net.fabricmc.unpick:unpick:3.0.0-beta.13")
     implementation("net.fabricmc.unpick:unpick-format-utils:3.0.0-beta.13")
     implementation("org.vineflower:vineflower:1.11.2")
+    implementation("org.eclipse.jgit:org.eclipse.jgit:6.9.0.202403050737-r")
+    implementation("org.slf4j:slf4j-simple:2.0.17")
 
     testImplementation(platform("org.junit:junit-bom:5.10.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
@@ -48,5 +51,6 @@ application {
 tasks {
     test {
         useJUnitPlatform()
+        maxHeapSize = "4G"
     }
 }
