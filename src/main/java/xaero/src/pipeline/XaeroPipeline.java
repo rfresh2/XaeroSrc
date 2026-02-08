@@ -62,10 +62,7 @@ public class XaeroPipeline {
         java.util.Map<String, ObjectId> nodeCommits = new java.util.HashMap<>();
 
         try {
-            var outputDir = config.outputDir().toFile();
-            if (outputDir.exists()) {
-                outputDir.delete();
-            }
+            deleteTree(config.outputDir());
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
