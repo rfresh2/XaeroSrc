@@ -112,7 +112,7 @@ public class XaeroPipeline {
 
                     Path mcIntermediary = artifacts.remappedDir().resolve("mc").resolve(node.mcVersion() + "-intermediary.jar");
                     try {
-                        remapper.remapJar(mcArtifacts.clientJar(), mcIntermediary, intermediaryTiny, "official", "intermediary", java.util.Collections.emptyList());
+                        remapper.remapJar(mcArtifacts.clientJar(), mcIntermediary, intermediaryTiny, "official", "intermediary", java.util.Collections.emptyList(), false);
                     } catch (Exception e) {
                         throw new RuntimeException(e);
                     }
@@ -152,14 +152,14 @@ public class XaeroPipeline {
 
                     try {
                         if (xaerolibJar != null) {
-                            remapper.remapJar(xaerolibJar, remappedXaerolib, mappingsTiny, libClasspath);
+                            remapper.remapJarWithResources(xaerolibJar, remappedXaerolib, mappingsTiny, libClasspath);
                         }
                         List<Path> modClasspath = new java.util.ArrayList<>(libClasspath);
                         if (xaerolibJar != null) {
                             modClasspath.add(xaerolibJar);
                         }
-                        remapper.remapJar(mods.minimapJar(), remappedMinimap, mappingsTiny, modClasspath);
-                        remapper.remapJar(mods.worldmapJar(), remappedWorldmap, mappingsTiny, modClasspath);
+                        remapper.remapJarWithResources(mods.minimapJar(), remappedMinimap, mappingsTiny, modClasspath);
+                        remapper.remapJarWithResources(mods.worldmapJar(), remappedWorldmap, mappingsTiny, modClasspath);
                     } catch (Exception e) {
                         throw new RuntimeException(e);
                     }
@@ -194,10 +194,10 @@ public class XaeroPipeline {
                         }
                         merger.mergeToGradleProject(staging, decompiledList);
                         List<Path> jarPaths;
-                        if (xaerolibJar != null) {
-                            jarPaths = List.of(xaerolibJar, mods.minimapJar(), mods.worldmapJar());
+                        if (remappedXaerolib != null) {
+                            jarPaths = List.of(remappedXaerolib, remappedMinimap, remappedWorldmap);
                         } else {
-                            jarPaths = List.of(mods.minimapJar(), mods.worldmapJar());
+                            jarPaths = List.of(remappedMinimap, remappedWorldmap);
                         }
                         merger.copyResourcesFromJars(staging.resolve("src/main/resources"), jarPaths);
 
