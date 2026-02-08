@@ -55,6 +55,25 @@ public final class NodeChain {
             return this;
         }
 
+        public Builder node(NodeSpec node) {
+            if (node == null) {
+                return this;
+            }
+            NodeSpec resolved = node;
+            if (last != null && node.parentId() == null) {
+                resolved = cloneWithParent(node, last);
+            }
+            nodes.add(resolved);
+            last = resolved;
+            if (!pendingBranches.isEmpty()) {
+                for (NodeChain branch : pendingBranches) {
+                    attachBranch(resolved, branch);
+                }
+                pendingBranches.clear();
+            }
+            return this;
+        }
+
         public Builder then(Consumer<NodeSpec.Builder> spec) {
             return node(spec);
         }
@@ -77,6 +96,7 @@ public final class NodeChain {
                 NodeSpec.Builder rootBuilder = NodeSpec.builder()
                         .id(root.id())
                         .mcVersion(root.mcVersion())
+                        .mcVersions(root.mcVersions())
                         .worldmapVersion(root.worldmapVersion())
                         .minimapVersion(root.minimapVersion())
                         .xaerolibVersion(root.xaerolibVersion())
@@ -90,6 +110,7 @@ public final class NodeChain {
                     NodeSpec.Builder b = NodeSpec.builder()
                             .id(n.id())
                             .mcVersion(n.mcVersion())
+                            .mcVersions(n.mcVersions())
                             .worldmapVersion(n.worldmapVersion())
                             .minimapVersion(n.minimapVersion())
                             .xaerolibVersion(n.xaerolibVersion())
@@ -103,6 +124,20 @@ public final class NodeChain {
             } else {
                 nodes.addAll(branch.nodes());
             }
+        }
+
+        private NodeSpec cloneWithParent(NodeSpec node, NodeSpec parent) {
+            return NodeSpec.builder()
+                    .id(node.id())
+                    .mcVersion(node.mcVersion())
+                    .mcVersions(node.mcVersions())
+                    .worldmapVersion(node.worldmapVersion())
+                    .minimapVersion(node.minimapVersion())
+                    .xaerolibVersion(node.xaerolibVersion())
+                    .minimapUrl(node.minimapUrl())
+                    .worldmapUrl(node.worldmapUrl())
+                    .parent(parent)
+                    .build();
         }
 
         public NodeChain build() {

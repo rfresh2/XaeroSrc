@@ -115,6 +115,16 @@ public final class GitRepoWriter {
                 .call();
     }
 
+    public void setBranchHead(String branchName, ObjectId commitId) throws IOException {
+        Repository repo = git.getRepository();
+        String refName = Constants.R_HEADS + branchName;
+        RefUpdate update = repo.updateRef(refName);
+        update.setNewObjectId(commitId);
+        update.setForceUpdate(true);
+        update.update();
+        log.debug("git set branch {} -> {}", branchName, commitId.getName());
+    }
+
     public void close() {
         git.close();
     }

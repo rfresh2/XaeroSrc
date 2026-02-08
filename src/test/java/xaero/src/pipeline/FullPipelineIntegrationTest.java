@@ -19,7 +19,6 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -250,8 +249,8 @@ public class FullPipelineIntegrationTest {
         assumeNetworkTestsEnabled();
         Path base = Path.of("build", "tmp", "full-pipeline-modrinth-cache");
         Path cacheDir = base.resolve("modrinth-cache");
-        writeModrinthCache(cacheDir, "xaeros-world-map", "/modrinth/worldmap.json");
-        writeModrinthCache(cacheDir, "xaeros-minimap", "/modrinth/minimap.json");
+        writeModrinthCache(cacheDir, "xaeros-world-map", "/pipeline/cached-modrinth-integ-test/worldmap.json");
+        writeModrinthCache(cacheDir, "xaeros-minimap", "/pipeline/cached-modrinth-integ-test/minimap.json");
 
         Config config = new Config(base.resolve("output"));
         config.putFabricApiVersion("1.20.1", "0.92.7");
@@ -263,8 +262,7 @@ public class FullPipelineIntegrationTest {
         ModrinthVersion[] minimap = modrinth.fetchProjectVersions("xaeros-minimap", ModrinthClient.CachePolicy.REQUIRE_CACHE);
 
         ModrinthGraphBuilder builder = new ModrinthGraphBuilder(Arrays.asList(worldmap), Arrays.asList(minimap))
-                .pairingWindow(Duration.ofDays(1))
-                .allowedVersionTypes(Set.of("release"));
+                .pairingWindow(Duration.ofDays(1));
 
         List<NodeSpec> nodes = builder.build(List.of("1.20.1", "1.20.4"));
         for (NodeSpec node : nodes) {

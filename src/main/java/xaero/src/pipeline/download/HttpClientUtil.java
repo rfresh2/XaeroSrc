@@ -4,6 +4,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,7 +30,16 @@ public final class HttpClientUtil {
         return client;
     }
 
+    private Instant lastRequestAt = Instant.EPOCH;
+
     public HttpRequest.Builder newRequest(String url, Duration timeout) {
+        if (Instant.now().minusMillis(400).isBefore(lastRequestAt)) {
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
         HttpRequest.Builder builder = HttpRequest.newBuilder()
                 .uri(URI.create(url))
                 .timeout(timeout)
@@ -37,6 +47,7 @@ public final class HttpClientUtil {
         for (Header h : defaultHeaders) {
             builder.header(h.name, h.value);
         }
+        lastRequestAt = Instant.now();
         return builder;
     }
 

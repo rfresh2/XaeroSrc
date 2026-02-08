@@ -34,6 +34,6 @@ public final class ModrinthVersion {
                 return file;
             }
         }
-        return files.get(0);
+        return files.getFirst();
     }
 }

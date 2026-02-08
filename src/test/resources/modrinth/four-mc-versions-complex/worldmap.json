@@ -1,0 +1,1069 @@
+[
+  {
+    "game_versions": [
+      "1.21.11"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "mcI8PbG2",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.40.10",
+    "version_number": "fabric-1.21.11-1.40.10",
+    "changelog_url": null,
+    "date_published": "2026-02-06T10:21:13.454607Z",
+    "downloads": 82879,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "tOcyA64Q",
+        "hashes": {
+          "sha512": "0b13e6977386b345383671a4c9cc0bc6ba2652482b233541bf07e80c04a4a7f561d65af0a6ce550c1afc2ecb8948c4630e3afa6e9a17e1c8316aa13d54386ffc",
+          "sha1": "6331e0b147980cf16e3692d8edb1d261b44ff620"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/mcI8PbG2/xaeroworldmap-fabric-1.21.11-1.40.10.jar",
+        "filename": "xaeroworldmap-fabric-1.21.11-1.40.10.jar",
+        "primary": true,
+        "size": 1434331,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      },
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.21.10"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "kFdOSKAP",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.40.10",
+    "version_number": "fabric-1.21.10-1.40.10",
+    "changelog_url": null,
+    "date_published": "2026-02-06T10:20:39.624732Z",
+    "downloads": 16099,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "XFMJ9P4X",
+        "hashes": {
+          "sha1": "ef13598487b2036e9b0bb197aece9a4386e8dc9d",
+          "sha512": "1f55626fdaa4be44662de503b89a806a158e7f3155b2f1a115eda8dbf2cb537d2806c1ab959f49f2161f9f3fa734e6374bddaffcc94bce74dcf0e2c3e8736581"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/kFdOSKAP/xaeroworldmap-fabric-1.21.10-1.40.10.jar",
+        "filename": "xaeroworldmap-fabric-1.21.10-1.40.10.jar",
+        "primary": true,
+        "size": 1435054,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      },
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.21.8"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "fjGfRtNR",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.40.10",
+    "version_number": "fabric-1.21.8-1.40.10",
+    "changelog_url": null,
+    "date_published": "2026-02-06T10:19:58.958801Z",
+    "downloads": 8560,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "2Zy7AMOv",
+        "hashes": {
+          "sha1": "34ce6d54d6a8fcfe339b5494915c457d0104353b",
+          "sha512": "a201bd957564c23da3a07bdec0a733682ac08a217be5a9217d1cd758fdc5c928901fdd8526d02eefb82704849b0689f6cec560e048e6cf8c53ac7eb6b2545422"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/fjGfRtNR/xaeroworldmap-fabric-1.21.8-1.40.10.jar",
+        "filename": "xaeroworldmap-fabric-1.21.8-1.40.10.jar",
+        "primary": true,
+        "size": 1433122,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      },
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.21.11"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "qWTWHZMX",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.40.8",
+    "version_number": "fabric-1.21.11-1.40.8",
+    "changelog_url": null,
+    "date_published": "2026-02-05T11:27:10.114979Z",
+    "downloads": 37008,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "EWri7FHb",
+        "hashes": {
+          "sha1": "2d849dae552f15811112062bde0a0d7e38adcdc6",
+          "sha512": "df3a2cbd29c642b775ce6c1dc7f9524b4b373d5f3e4896e1d1492f3df16f207135c4c07ba2d37302c45462b7cb3b405905abe55e26bfca422fd1346903bf9205"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/qWTWHZMX/xaeroworldmap-fabric-1.21.11-1.40.8.jar",
+        "filename": "xaeroworldmap-fabric-1.21.11-1.40.8.jar",
+        "primary": true,
+        "size": 1434293,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      },
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.21.10"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "bq3Ms030",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.40.8",
+    "version_number": "fabric-1.21.10-1.40.8",
+    "changelog_url": null,
+    "date_published": "2026-02-05T11:26:21.927866Z",
+    "downloads": 7037,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "UCZY5F6w",
+        "hashes": {
+          "sha1": "bfe2ffa22d391187f0567b5d0a92d33b4d0ad2fa",
+          "sha512": "fe2745c68876e47e04e04034dd970cf42e2aa0529b1ae77f98d61e9d4d05b016f53ac9ff28c8a1e1eefe361bdfdae807444a9460cf2cc76005c80ceeb1cde787"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/bq3Ms030/xaeroworldmap-fabric-1.21.10-1.40.8.jar",
+        "filename": "xaeroworldmap-fabric-1.21.10-1.40.8.jar",
+        "primary": true,
+        "size": 1435009,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      },
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.21.8"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "DUn0rHMp",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.40.8",
+    "version_number": "fabric-1.21.8-1.40.8",
+    "changelog_url": null,
+    "date_published": "2026-02-05T11:25:08.731730Z",
+    "downloads": 3988,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "Xh641Fel",
+        "hashes": {
+          "sha512": "1736c011528711270d3bde608cda246eff1293baa8d125a29c80bb657823dbabddb54ba87fa16848d640bde551d4aed855555c48d787f0f2aa02360bae5176ba",
+          "sha1": "a45f5622715db2574fcaf39dd8411049239a658f"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/DUn0rHMp/xaeroworldmap-fabric-1.21.8-1.40.8.jar",
+        "filename": "xaeroworldmap-fabric-1.21.8-1.40.8.jar",
+        "primary": true,
+        "size": 1433080,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      },
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.21.11"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "Ljqxh4kI",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.40.6",
+    "version_number": "fabric-1.21.11-1.40.6",
+    "changelog_url": null,
+    "date_published": "2026-01-04T15:56:46.037095Z",
+    "downloads": 814421,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "s4S9GxPd",
+        "hashes": {
+          "sha512": "2750d204ae9e0f94200e4300104c2af94c272290e64427b5b9452e22973c8500c42932ea5120564ee091a509224676d65a0b75a70dceb0dde88b1cfa2d0669e8",
+          "sha1": "d23b3ba90cd265ff28f76680e4e2c74467118455"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/Ljqxh4kI/xaeroworldmap-fabric-1.21.11-1.40.6.jar",
+        "filename": "xaeroworldmap-fabric-1.21.11-1.40.6.jar",
+        "primary": true,
+        "size": 1426980,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      },
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.21.10"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "zrXMNlNx",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.40.6",
+    "version_number": "fabric-1.21.10-1.40.6",
+    "changelog_url": null,
+    "date_published": "2026-01-04T15:56:01.925026Z",
+    "downloads": 191398,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "yztSx3mG",
+        "hashes": {
+          "sha512": "3f14cd516ea79b6407b06a62d0ea9eeeaefa2ea230100e14c67a265f349fb2f2e63b0e27e04552a63b30cf330f18f1175cca94b0517564db7d8d76f5cac459dc",
+          "sha1": "c6295c32d8fd4a866c71a1ad0fb0794198682e54"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/zrXMNlNx/xaeroworldmap-fabric-1.21.10-1.40.6.jar",
+        "filename": "xaeroworldmap-fabric-1.21.10-1.40.6.jar",
+        "primary": true,
+        "size": 1427689,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      },
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.21.8"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "jhjh8t8E",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.40.6",
+    "version_number": "fabric-1.21.8-1.40.6",
+    "changelog_url": null,
+    "date_published": "2026-01-04T15:55:02.412310Z",
+    "downloads": 93115,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "MrjkR3WO",
+        "hashes": {
+          "sha1": "96c04db53153864666c2a0f75682721a76407206",
+          "sha512": "8cc614bf1b1e795cf9c122d3c72e1a80003f6e66f36e67e918d5e0794c50c4b4bb97096afef9410745ea3aef087225527ac12f756058224f66764c0d7a97c963"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/jhjh8t8E/xaeroworldmap-fabric-1.21.8-1.40.6.jar",
+        "filename": "xaeroworldmap-fabric-1.21.8-1.40.6.jar",
+        "primary": true,
+        "size": 1426000,
+        "file_type": null
+      }
+    ],
+    "dependencies": []
+  },
+  {
+    "game_versions": [
+      "1.21.11"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "E5cY3E7H",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.40.4",
+    "version_number": "fabric-1.21.11-1.40.4",
+    "changelog_url": null,
+    "date_published": "2026-01-03T14:00:50.815384Z",
+    "downloads": 50331,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "hW0GCRmB",
+        "hashes": {
+          "sha512": "7e875168d4d2b824ce74a2a78c0f2b9c1ed27c672c67da0de72679343730208d70aa85788897a7d35b18eb989eaa1821e280c6a2914812de60ad10ed5229b980",
+          "sha1": "67a3f0db9c8f399112cd396c7408270d67b5d3e5"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/E5cY3E7H/xaeroworldmap-fabric-1.21.11-1.40.4.jar",
+        "filename": "xaeroworldmap-fabric-1.21.11-1.40.4.jar",
+        "primary": true,
+        "size": 1426980,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      },
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.21.10"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "OPZY24Bc",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.40.4",
+    "version_number": "fabric-1.21.10-1.40.4",
+    "changelog_url": null,
+    "date_published": "2026-01-03T14:00:01.026894Z",
+    "downloads": 29040,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "mE2AhbXn",
+        "hashes": {
+          "sha512": "b203b9c1a053d2dd4c5ccf3d4d7d1df3ecd2dab2b6937115ce28c47d3007288c1390f7c253bc9a0a83e577f7056123241b91c663204b5bf8f3f79f47e91e068f",
+          "sha1": "77cf2a8585b4a32600d0563c8a08e7febc88cb0e"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/OPZY24Bc/xaeroworldmap-fabric-1.21.10-1.40.4.jar",
+        "filename": "xaeroworldmap-fabric-1.21.10-1.40.4.jar",
+        "primary": true,
+        "size": 1427179,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      },
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.21.8"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "k9Dubdew",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.40.4",
+    "version_number": "fabric-1.21.8-1.40.4",
+    "changelog_url": null,
+    "date_published": "2026-01-03T13:58:50.762849Z",
+    "downloads": 9638,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "hDaBhDhC",
+        "hashes": {
+          "sha512": "10ad5be1c75013510b6af1dfcd491886ca19902d98e4d3236ce49576ce09ed5356035c603eb996a493e0c0938ce97156a1715c25d78b4ead57dc380d0f2e2cc3",
+          "sha1": "9b8709b5ef0a52a1457cc4b7971927088e1d3bec"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/k9Dubdew/xaeroworldmap-fabric-1.21.8-1.40.4.jar",
+        "filename": "xaeroworldmap-fabric-1.21.8-1.40.4.jar",
+        "primary": true,
+        "size": 1425482,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      },
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.21.11"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "3DZ5aNVp",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.40.2",
+    "version_number": "1.40.2_Fabric_1.21.11",
+    "changelog_url": null,
+    "date_published": "2025-12-31T17:25:12.104412Z",
+    "downloads": 110211,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "kl2qBb4A",
+        "hashes": {
+          "sha512": "244c003f749c951ee34e6e7526c1fa21e8c6aa7337ae9ba2382afb0847384b8a23cd475f36bd26d35cf4286e13bf78a6222fa53ee0c713a5b7e23a40e822e7c0",
+          "sha1": "ab11c0b7449f572a1c8f59971d706c55d8ecd361"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/3DZ5aNVp/XaerosWorldMap_1.40.2_Fabric_1.21.11.jar",
+        "filename": "XaerosWorldMap_1.40.2_Fabric_1.21.11.jar",
+        "primary": true,
+        "size": 1426974,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      },
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.21.10"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "GsFkiGO4",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.40.2",
+    "version_number": "1.40.2_Fabric_1.21.10",
+    "changelog_url": null,
+    "date_published": "2025-12-31T17:24:14.599044Z",
+    "downloads": 38276,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "2Jy5DBN1",
+        "hashes": {
+          "sha512": "b5f24205c19319f9d783bf32a7d5383cc11ab129578e4cbeba471ccd6dfb9866097531e1319966a768d4eaa857ccb7fd5dd60d64f042165ed064b7d37f27b59e",
+          "sha1": "b0bae86732c99be37e6c9acb2704ba358368b255"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/GsFkiGO4/XaerosWorldMap_1.40.2_Fabric_1.21.10.jar",
+        "filename": "XaerosWorldMap_1.40.2_Fabric_1.21.10.jar",
+        "primary": true,
+        "size": 1427185,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      },
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.21.8"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "b52t6kbY",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.40.2",
+    "version_number": "1.40.2_Fabric_1.21.8",
+    "changelog_url": null,
+    "date_published": "2025-12-31T17:23:15.009164Z",
+    "downloads": 15743,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "nXOBYPQe",
+        "hashes": {
+          "sha512": "af48c06d187d3dea03aad04a1a2a358d606ea039aca7633dcec866fd700bf7c718d34a9f7ffac17d9db55fd87a440a96ed8be68fc8baa88667cb185dd378c860",
+          "sha1": "c50c04a245c37921c2ee0d66e0cdab1b0705cd83"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/b52t6kbY/XaerosWorldMap_1.40.2_Fabric_1.21.8.jar",
+        "filename": "XaerosWorldMap_1.40.2_Fabric_1.21.8.jar",
+        "primary": true,
+        "size": 1425478,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      },
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.21.11"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "BUssCfWp",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.40.1",
+    "version_number": "1.40.1_Fabric_1.21.11",
+    "changelog_url": null,
+    "date_published": "2025-12-28T15:25:52.153457Z",
+    "downloads": 103369,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "XklnudmL",
+        "hashes": {
+          "sha512": "c62580cabb3a82440efc86065c77ae69c48b0b2b0b8fa6949a4be3867fdc7b991bdd54d798a543352cac48417bdec18796bc47247c459a4f6b3c4ec88c630d1a",
+          "sha1": "285e4e4343c4b6b9737912dfd602c24f52ea6692"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/BUssCfWp/XaerosWorldMap_1.40.1_Fabric_1.21.11.jar",
+        "filename": "XaerosWorldMap_1.40.1_Fabric_1.21.11.jar",
+        "primary": true,
+        "size": 1426042,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      },
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.21.11"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "BUCrGWGz",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.40.0",
+    "version_number": "1.40.0_Fabric_1.21.11",
+    "changelog_url": null,
+    "date_published": "2025-12-27T12:21:50.422135Z",
+    "downloads": 65452,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "YGUNyFCQ",
+        "hashes": {
+          "sha1": "2d8f6b03083e2b338200f04e3382a9da8ef0c427",
+          "sha512": "4ff3bcc17b979ab06aa7f2eeba41a2acd7dd18c893ea60db24f1d4da589d8863c40ed4e9a6a5a0e86a158c0a9353cbf0569f70bd48bc9ce34253e7ca5abae630"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/BUCrGWGz/XaerosWorldMap_1.40.0_Fabric_1.21.11.jar",
+        "filename": "XaerosWorldMap_1.40.0_Fabric_1.21.11.jar",
+        "primary": true,
+        "size": 1424268,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      },
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.21.9",
+      "1.21.10"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "81Qc21E2",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.39.17",
+    "version_number": "1.39.17_Fabric_1.21.9",
+    "changelog_url": null,
+    "date_published": "2025-10-03T10:24:00.133591Z",
+    "downloads": 1635595,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "YXjgjQ4A",
+        "hashes": {
+          "sha1": "2ef7af0b6edb04899189e8d0728f370620105132",
+          "sha512": "e60d7d616af0423bbce9b875aca1a68780a37bb737f3879fb4a926c75b2488a9ebed389a4c1cf2045487f09f8f5db35b462b080c8a2e51af9a9d2fcda048d0d2"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/81Qc21E2/XaerosWorldMap_1.39.17_Fabric_1.21.9.jar",
+        "filename": "XaerosWorldMap_1.39.17_Fabric_1.21.9.jar",
+        "primary": true,
+        "size": 996243,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      },
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.21.9"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "cEKMweJE",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.39.16",
+    "version_number": "1.39.16_Fabric_1.21.9",
+    "changelog_url": null,
+    "date_published": "2025-10-01T10:46:16.766148Z",
+    "downloads": 34402,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "PpzDuf5R",
+        "hashes": {
+          "sha1": "948193031b65921843af41f5589c5ddbc0fbfcfa",
+          "sha512": "8155ce9932a195604d189062cda9f226a1e6de0a183cb11d35a39e25f104a9f6875ca4366b5f1a783b93791e98fdfd530e70a8e48f5129168b5ad485512232b0"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/cEKMweJE/XaerosWorldMap_1.39.16_Fabric_1.21.9.jar",
+        "filename": "XaerosWorldMap_1.39.16_Fabric_1.21.9.jar",
+        "primary": true,
+        "size": 996221,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      },
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.21.9"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "DiztNV9X",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.39.15",
+    "version_number": "1.39.15_Fabric_1.21.9",
+    "changelog_url": null,
+    "date_published": "2025-09-30T10:54:20.201987Z",
+    "downloads": 12288,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "8bgipaoP",
+        "hashes": {
+          "sha1": "8e99bfd35041664faff563c65778d1f122d8c298",
+          "sha512": "56b1ebcf659d900ccff933e0d7d37e997b8b96ca2860b0f657d4c5704159a3867ee273762449319134f062925610e9a3902942a8e2a2422c59324633d5ad160f"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/DiztNV9X/XaerosWorldMap_1.39.15_Fabric_1.21.9.jar",
+        "filename": "XaerosWorldMap_1.39.15_Fabric_1.21.9.jar",
+        "primary": true,
+        "size": 996065,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      },
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.21.8"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "d1Pc1nIN",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.39.13",
+    "version_number": "1.39.13_Fabric_1.21.8",
+    "changelog_url": null,
+    "date_published": "2025-07-19T09:21:14.107217Z",
+    "downloads": 1247938,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "uXXy04Pq",
+        "hashes": {
+          "sha1": "073dd437a4418cf1464824dd723441a3f589d9b5",
+          "sha512": "02b661e124bb5a85934cd6092e7aaac9eac6509e1333793be8a8b3c198c4fac2d73beb801d8d9130924452feee0196c8e979c5797774266e0488a96fbbef931c"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/d1Pc1nIN/XaerosWorldMap_1.39.13_Fabric_1.21.8.jar",
+        "filename": "XaerosWorldMap_1.39.13_Fabric_1.21.8.jar",
+        "primary": true,
+        "size": 995074,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      },
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ]
+  },
+  {
+    "game_versions": [
+      "1.21.7",
+      "1.21.8"
+    ],
+    "loaders": [
+      "fabric",
+      "quilt"
+    ],
+    "id": "3Lv1hpHj",
+    "project_id": "NcUtCpym",
+    "author_id": "ANNqL3WC",
+    "featured": false,
+    "name": "1.39.12",
+    "version_number": "1.39.12_Fabric_1.21.7",
+    "changelog_url": null,
+    "date_published": "2025-07-06T08:40:58.426255Z",
+    "downloads": 285482,
+    "version_type": "release",
+    "status": "listed",
+    "requested_status": null,
+    "files": [
+      {
+        "id": "6xFoHzYB",
+        "hashes": {
+          "sha1": "a8e2d03156a7a274be023baf548b5bd8853c3711",
+          "sha512": "b5fb8bea8165783214bbfd29c5527140c06bd2b98cf0b24672f443ad8229747ac29db34c4b86d1836f9876174055e0eda10cc155e0e10d9f0641b770f16c69fa"
+        },
+        "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/3Lv1hpHj/XaerosWorldMap_1.39.12_Fabric_1.21.7.jar",
+        "filename": "XaerosWorldMap_1.39.12_Fabric_1.21.7.jar",
+        "primary": true,
+        "size": 992980,
+        "file_type": null
+      }
+    ],
+    "dependencies": [
+      {
+        "version_id": null,
+        "project_id": "gF3BGWvG",
+        "file_name": null,
+        "dependency_type": "optional"
+      },
+      {
+        "version_id": null,
+        "project_id": "P7dR8mSH",
+        "file_name": null,
+        "dependency_type": "required"
+      }
+    ]
+  }
+]

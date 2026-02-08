@@ -5,6 +5,7 @@ import java.util.Objects;
 public final class NodeSpec {
     private final String id;
     private final String mcVersion;
+    private final java.util.Set<String> mcVersions;
     private final String worldmapVersion;
     private final String minimapVersion;
     private final String xaerolibVersion;
@@ -21,6 +22,18 @@ public final class NodeSpec {
         this.worldmapUrl = builder.worldmapUrl;
         this.parentId = builder.parentId;
         this.id = Objects.requireNonNullElse(builder.id, "%s-%s-%s".formatted(mcVersion, worldmapVersion, minimapVersion));
+        if (builder.mcVersions == null || builder.mcVersions.isEmpty()) {
+            this.mcVersions = java.util.Set.of(this.mcVersion);
+        } else {
+            java.util.LinkedHashSet<String> versions = new java.util.LinkedHashSet<>();
+            for (String v : builder.mcVersions) {
+                if (v != null && !v.isBlank()) {
+                    versions.add(v);
+                }
+            }
+            versions.add(this.mcVersion);
+            this.mcVersions = java.util.Collections.unmodifiableSet(versions);
+        }
     }
 
     public static Builder builder() {
@@ -30,6 +43,7 @@ public final class NodeSpec {
     public static final class Builder {
         private String id;
         private String mcVersion;
+        private java.util.Set<String> mcVersions;
         private String worldmapVersion;
         private String minimapVersion;
         private String xaerolibVersion;
@@ -47,6 +61,19 @@ public final class NodeSpec {
 
         public Builder mcVersion(String mcVersion) {
             this.mcVersion = mcVersion;
+            return this;
+        }
+
+        public Builder mcVersions(java.util.Set<String> mcVersions) {
+            this.mcVersions = mcVersions;
+            return this;
+        }
+
+        public Builder addMcVersion(String mcVersion) {
+            if (this.mcVersions == null) {
+                this.mcVersions = new java.util.LinkedHashSet<>();
+            }
+            this.mcVersions.add(mcVersion);
             return this;
         }
 
@@ -101,6 +128,8 @@ public final class NodeSpec {
 
     public String mcVersion() { return mcVersion; }
 
+    public java.util.Set<String> mcVersions() { return mcVersions; }
+
     public String worldmapVersion() { return worldmapVersion; }
 
     public String minimapVersion() { return minimapVersion; }
@@ -118,6 +147,7 @@ public final class NodeSpec {
         return "NodeSpec{" +
                 "id='" + id + '\'' +
                 ", mcVersion='" + mcVersion + '\'' +
+                ", mcVersions=" + mcVersions +
                 ", worldmapVersion='" + worldmapVersion + '\'' +
                 ", minimapVersion='" + minimapVersion + '\'' +
                 ", xaerolibVersion='" + xaerolibVersion + '\'' +

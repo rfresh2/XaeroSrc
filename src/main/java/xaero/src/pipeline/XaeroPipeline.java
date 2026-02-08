@@ -13,8 +13,6 @@ import xaero.src.pipeline.mappings.MappingsService;
 import xaero.src.pipeline.remap.Remapper;
 import xaero.src.pipeline.repo.GitRepoWriter;
 import xaero.src.pipeline.repo.GradleTemplateWriter;
-import xaero.src.plan.BranchPlan;
-import xaero.src.plan.BranchPlanner;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -44,8 +42,8 @@ public class XaeroPipeline {
             }
         }
         NodeGraph graph = NodeGraph.build(config.nodes());
-        List<BranchPlan> plans = BranchPlanner.planByMcVersion(graph.topoOrder());
-        log.info("pipeline planned branches {}", plans.size());
+        List<NodeSpec> orderedNodes = graph.topoOrder();
+        log.info("pipeline planned nodes {}", orderedNodes.size());
 
         HttpClientUtil http = new HttpClientUtil(config.userAgent(), config.apiToken());
         Downloader downloader = new Downloader(http);
@@ -63,6 +61,14 @@ public class XaeroPipeline {
         java.util.Map<String, ObjectId> branchHeads = new java.util.HashMap<>();
         java.util.Map<String, ObjectId> nodeCommits = new java.util.HashMap<>();
 
+        try {
+            var outputDir = config.outputDir().toFile();
+            if (outputDir.exists()) {
+                outputDir.delete();
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         GitRepoWriter repoWriter;
         try {
             repoWriter = new GitRepoWriter(config.outputDir());
@@ -70,18 +76,16 @@ public class XaeroPipeline {
             throw new RuntimeException(e);
         }
 
-        for (BranchPlan plan : plans) {
-            log.info("branch plan start (MC {} nodes {})", plan.mcVersion(), plan.nodes().size());
-            for (NodeSpec node : plan.nodes()) {
-                try {
-                    log.info("node start {} (MC {})", node.id(), node.mcVersion());
-                    MinecraftArtifacts mcArtifacts = mcCache.computeIfAbsent(node.mcVersion(), mc -> {
-                        try {
-                            return mcDownloader.download(mc, artifacts);
-                        } catch (Exception e) {
-                            throw new RuntimeException(e);
-                        }
-                    });
+        for (NodeSpec node : orderedNodes) {
+            try {
+                log.info("node start {} (MC {})", node.id(), node.mcVersion());
+                MinecraftArtifacts mcArtifacts = mcCache.computeIfAbsent(node.mcVersion(), mc -> {
+                    try {
+                        return mcDownloader.download(mc, artifacts);
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                });
 
                     try {
                         modDownloader.download(node, artifacts);
@@ -208,7 +212,7 @@ public class XaeroPipeline {
                         templateWriter.writeTo(staging, templateValues);
 
                         String branchName = node.mcVersion();
-                        ObjectId startPoint = branchHeads.get(node.mcVersion());
+                        ObjectId startPoint = branchHeads.get(branchName);
                         if (startPoint == null) {
                             if (node.parentId() != null) {
                                 startPoint = nodeCommits.get(node.parentId());
@@ -222,16 +226,18 @@ public class XaeroPipeline {
                         repoWriter.copyFrom(staging);
                         repoWriter.commitAll("WM%s MM%s".formatted(node.worldmapVersion(), node.minimapVersion()));
                         ObjectId commitId = repoWriter.resolve("HEAD");
-                        branchHeads.put(node.mcVersion(), commitId);
                         nodeCommits.put(node.id(), commitId);
+                        for (String mcVersion : node.mcVersions()) {
+                            branchHeads.put(mcVersion, commitId);
+                            repoWriter.setBranchHead(mcVersion, commitId);
+                        }
                     } catch (Exception e) {
                         throw new RuntimeException(e);
                     }
 
                     log.info("pipeline committed {} (MC {})", node.id(), mcArtifacts.mcVersion());
-                } catch (RuntimeException ex) {
-                    throw ex;
-                }
+            } catch (RuntimeException ex) {
+                throw ex;
             }
         }
 
