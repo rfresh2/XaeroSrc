@@ -102,6 +102,7 @@ public final class NodeChain {
                         .xaerolibVersion(root.xaerolibVersion())
                         .minimapUrl(root.minimapUrl())
                         .worldmapUrl(root.worldmapUrl())
+                        .commitTime(root.commitTime())
                         .parent(parent);
                 NodeSpec newRoot = rootBuilder.build();
                 nodes.add(newRoot);
@@ -116,6 +117,7 @@ public final class NodeChain {
                             .xaerolibVersion(n.xaerolibVersion())
                             .minimapUrl(n.minimapUrl())
                             .worldmapUrl(n.worldmapUrl())
+                            .commitTime(n.commitTime())
                             .parent(prev);
                     NodeSpec rebuilt = b.build();
                     nodes.add(rebuilt);
@@ -136,6 +138,7 @@ public final class NodeChain {
                     .xaerolibVersion(node.xaerolibVersion())
                     .minimapUrl(node.minimapUrl())
                     .worldmapUrl(node.worldmapUrl())
+                    .commitTime(node.commitTime())
                     .parent(parent)
                     .build();
         }

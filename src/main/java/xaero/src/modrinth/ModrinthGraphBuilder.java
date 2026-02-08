@@ -101,7 +101,8 @@ public final class ModrinthGraphBuilder {
                             .worldmapVersion(pair.worldmap.version)
                             .minimapVersion(pair.minimap.version)
                             .worldmapUrl(pair.worldmap.url)
-                            .minimapUrl(pair.minimap.url);
+                            .minimapUrl(pair.minimap.url)
+                            .commitTime(pair.pairedAt());
                     if (prev != null) {
                         builder.parent(prev);
                     }
@@ -125,7 +126,8 @@ public final class ModrinthGraphBuilder {
                     .worldmapVersion(pair.worldmap.version)
                     .minimapVersion(pair.minimap.version)
                     .worldmapUrl(pair.worldmap.url)
-                    .minimapUrl(pair.minimap.url);
+                    .minimapUrl(pair.minimap.url)
+                    .commitTime(pair.pairedAt());
 
             if (prev != null) {
                 builder.parent(prev);
@@ -282,6 +284,7 @@ public final class ModrinthGraphBuilder {
                 .xaerolibVersion(node.xaerolibVersion())
                 .minimapUrl(node.minimapUrl())
                 .worldmapUrl(node.worldmapUrl())
+                .commitTime(node.commitTime())
                 .parent(parent)
                 .build();
     }

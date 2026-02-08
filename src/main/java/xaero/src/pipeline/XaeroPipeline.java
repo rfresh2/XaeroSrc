@@ -224,7 +224,7 @@ public class XaeroPipeline {
                         repoWriter.checkoutBranch(branchName, startPoint);
                         repoWriter.clearWorkingTree();
                         repoWriter.copyFrom(staging);
-                        repoWriter.commitAll("WM%s MM%s".formatted(node.worldmapVersion(), node.minimapVersion()));
+                        repoWriter.commitAll("WM%s MM%s (%s)".formatted(node.worldmapVersion(), node.minimapVersion(), node.mcVersion()), node.commitTime());
                         ObjectId commitId = repoWriter.resolve("HEAD");
                         nodeCommits.put(node.id(), commitId);
                         for (String mcVersion : node.mcVersions()) {

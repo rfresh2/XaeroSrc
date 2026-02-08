@@ -11,6 +11,7 @@ public final class NodeSpec {
     private final String xaerolibVersion;
     private final String minimapUrl;
     private final String worldmapUrl;
+    private final java.time.Instant commitTime;
     private final String parentId;
 
     private NodeSpec(Builder builder) {
@@ -20,6 +21,7 @@ public final class NodeSpec {
         this.xaerolibVersion = builder.xaerolibVersion;
         this.minimapUrl = builder.minimapUrl;
         this.worldmapUrl = builder.worldmapUrl;
+        this.commitTime = builder.commitTime;
         this.parentId = builder.parentId;
         this.id = Objects.requireNonNullElse(builder.id, "%s-%s-%s".formatted(mcVersion, worldmapVersion, minimapVersion));
         if (builder.mcVersions == null || builder.mcVersions.isEmpty()) {
@@ -49,6 +51,7 @@ public final class NodeSpec {
         private String xaerolibVersion;
         private String minimapUrl;
         private String worldmapUrl;
+        private java.time.Instant commitTime;
         private String parentId;
 
         private Builder() {
@@ -102,6 +105,11 @@ public final class NodeSpec {
             return this;
         }
 
+        public Builder commitTime(java.time.Instant commitTime) {
+            this.commitTime = commitTime;
+            return this;
+        }
+
         public Builder parentId(String parentId) {
             this.parentId = parentId;
             return this;
@@ -140,6 +148,8 @@ public final class NodeSpec {
 
     public String worldmapUrl() { return worldmapUrl; }
 
+    public java.time.Instant commitTime() { return commitTime; }
+
     public String parentId() { return parentId; }
 
     @Override
@@ -153,6 +163,7 @@ public final class NodeSpec {
                 ", xaerolibVersion='" + xaerolibVersion + '\'' +
                 ", minimapUrl='" + minimapUrl + '\'' +
                 ", worldmapUrl='" + worldmapUrl + '\'' +
+                ", commitTime=" + commitTime +
                 ", parentId='" + parentId + '\'' +
                 '}';
     }

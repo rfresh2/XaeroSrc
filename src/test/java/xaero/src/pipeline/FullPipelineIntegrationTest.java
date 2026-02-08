@@ -279,6 +279,44 @@ public class FullPipelineIntegrationTest {
         assertTrue(repoDir.resolve("src/main/resources/fabric.mod.json").toFile().exists());
     }
 
+    @Test
+    @Tag("integration")
+    public void commitsUseModrinthPairedTime() throws Exception {
+        assumeNetworkTestsEnabled();
+        Path base = Path.of("build", "tmp", "full-pipeline-modrinth-commit-time");
+        Path cacheDir = base.resolve("modrinth-cache");
+        writeModrinthCache(cacheDir, "xaeros-world-map", "/modrinth/worldmap.json");
+        writeModrinthCache(cacheDir, "xaeros-minimap", "/modrinth/minimap.json");
+
+        Config config = new Config(base.resolve("output"));
+        config.putFabricApiVersion("1.20.1", "0.92.7");
+
+        HttpClientUtil http = new HttpClientUtil("XaeroSrc/1.0", System.getenv("XAERO_API_TOKEN"));
+        ModrinthClient modrinth = new ModrinthClient(http, cacheDir);
+        ModrinthVersion[] worldmap = modrinth.fetchProjectVersions("xaeros-world-map", ModrinthClient.CachePolicy.REQUIRE_CACHE);
+        ModrinthVersion[] minimap = modrinth.fetchProjectVersions("xaeros-minimap", ModrinthClient.CachePolicy.REQUIRE_CACHE);
+
+        ModrinthGraphBuilder builder = new ModrinthGraphBuilder(Arrays.asList(worldmap), Arrays.asList(minimap))
+                .pairingWindow(Duration.ofDays(1));
+
+        List<NodeSpec> nodes = builder.build(List.of("1.20.1"));
+        for (NodeSpec node : nodes) {
+            config.addNode(node);
+        }
+
+        XaeroPipeline pipeline = new XaeroPipeline(config);
+        pipeline.run();
+
+        NodeSpec lastNode = nodes.get(nodes.size() - 1);
+        try (var git = org.eclipse.jgit.api.Git.open(config.outputDir().toFile())) {
+            var head = git.getRepository().resolve("HEAD");
+            var commit = git.getRepository().parseCommit(head);
+            long commitSeconds = commit.getCommitTime();
+            long expectedSeconds = lastNode.commitTime().getEpochSecond();
+            org.junit.jupiter.api.Assertions.assertEquals(expectedSeconds, commitSeconds);
+        }
+    }
+
     private static void deleteTree(Path root) throws Exception {
         if (!Files.exists(root)) {
             return;

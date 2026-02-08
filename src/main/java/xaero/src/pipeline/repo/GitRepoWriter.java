@@ -39,11 +39,14 @@ public final class GitRepoWriter {
         if (existing == null) {
             if (startPoint == null) {
                 // Initialize an empty commit to use as start point
+                PersonIdent ident = new PersonIdent("xaero", "xaero@local", Instant.now(), ZoneId.systemDefault());
                 git.commit()
-                        .setMessage("init")
-                        .setAllowEmpty(true)
-                        .setSign(false)
-                        .call();
+                    .setAuthor(ident)
+                    .setCommitter(ident)
+                    .setMessage("init")
+                    .setAllowEmpty(true)
+                    .setSign(false)
+                    .call();
                 startPoint = resolve("HEAD");
             }
             log.info("git create branch {} from {}", branchName, startPoint.getName());
@@ -103,10 +106,15 @@ public final class GitRepoWriter {
     }
 
     public void commitAll(String message) throws GitAPIException {
+        commitAll(message, null);
+    }
+
+    public void commitAll(String message, Instant commitTime) throws GitAPIException {
         log.info("git commit {}", message);
         git.add().addFilepattern(".").call();
         git.add().addFilepattern(".").setUpdate(true).call();
-        PersonIdent ident = new PersonIdent("xaerosrc", "xaerosrc@local", Instant.now(), ZoneId.systemDefault());
+        Instant time = commitTime == null ? Instant.now() : commitTime;
+        PersonIdent ident = new PersonIdent("xaero", "xaero@local", time, ZoneId.systemDefault());
         git.commit()
                 .setMessage(message)
                 .setAuthor(ident)
