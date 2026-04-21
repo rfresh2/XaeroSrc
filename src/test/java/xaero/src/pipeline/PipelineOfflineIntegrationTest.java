@@ -107,6 +107,46 @@ public class PipelineOfflineIntegrationTest {
 
     @Test
     @Tag("integration")
+    public void runsPipelineWithoutMappingsFor26_1AndLater() throws Exception {
+        Path base = Path.of("build", "tmp", "pipeline-offline-no-remap");
+        Files.createDirectories(base);
+
+        Config config = new Config(base.resolve("output"));
+        config.putFabricApiVersion("26.1.2", "999.0.0");
+
+        NodeSpec node = NodeSpec.builder()
+                .mcVersion("26.1.2")
+                .worldmapVersion("26.1.0")
+                .minimapVersion("26.1.0")
+                .worldmapUrl("https://example.test/worldmap-26.jar")
+                .minimapUrl("https://example.test/minimap-26.jar")
+                .build();
+        config.addNode(node);
+
+        InMemoryDownloader downloader = new InMemoryDownloader();
+        Path artifacts = prepareTestArtifacts(Path.of("build", "tmp", "test-artifacts-offline-no-remap"));
+        registerNodeDownloads(downloader, node, artifacts);
+        registerClientOnlyMcArtifacts(downloader, artifacts, List.of("26.1.2"));
+
+        MojangMetadataSource metadataSource = buildMetadataSource(Map.of("26.1.2", "https://example.test/26.1.2.json"));
+
+        XaeroPipeline pipeline = new XaeroPipelineAccessor(config) {
+            @Override
+            public ArtifactPaths artifacts() {
+                return new ArtifactPaths(base.resolve("artifacts"));
+            }
+        };
+
+        TestPipelineRunner.run(pipeline, downloader, metadataSource);
+
+        Path decompiledMinimap = base.resolve("artifacts/decompiled/minimap/" + node.id() + "-minimap.jar");
+        Path decompiledWorldmap = base.resolve("artifacts/decompiled/worldmap/" + node.id() + "-worldmap.jar");
+        assertTrue(Files.exists(decompiledMinimap));
+        assertTrue(Files.exists(decompiledWorldmap));
+    }
+
+    @Test
+    @Tag("integration")
     public void runsPipelineWithBranchingCached() throws Exception {
         Path base = Path.of("build", "tmp", "pipeline-offline-branching");
         Files.createDirectories(base);
@@ -208,6 +248,14 @@ public class PipelineOfflineIntegrationTest {
             Path mappingsOut = cacheRoot.resolve("mappings/" + mc + "-intermediary-to-mojmap.tiny");
             Files.createDirectories(mappingsOut.getParent());
             Files.write(mappingsOut, mappings);
+        }
+    }
+
+    private static void registerClientOnlyMcArtifacts(InMemoryDownloader downloader, Path artifactsDir, List<String> mcVersions) throws Exception {
+        byte[] clientJar = Files.readAllBytes(artifactsDir.resolve("client.jar"));
+
+        for (String mc : mcVersions) {
+            downloader.put("https://example.test/" + mc + "/client.jar", clientJar);
         }
     }
 

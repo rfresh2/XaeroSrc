@@ -9,6 +9,7 @@ import xaero.src.pipeline.remap.Remapper;
 import xaero.src.plan.BranchPlan;
 import xaero.src.plan.BranchPlanner;
 import xaero.src.util.FilesUtil;
+import xaero.src.util.MinecraftVersionFeatures;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -36,6 +37,7 @@ public final class TestPipelineRunner {
 
         for (BranchPlan plan : plans) {
             for (NodeSpec node : plan.nodes()) {
+                boolean requiresMappings = MinecraftVersionFeatures.requiresMappings(node.mcVersion());
                 MinecraftArtifacts mcArtifacts = mcCache.computeIfAbsent(node.mcVersion(), mc -> {
                     try {
                         return mcDownloader.download(mc, artifacts);
@@ -50,24 +52,27 @@ public final class TestPipelineRunner {
                     throw new RuntimeException(e);
                 }
 
-                Path mappingsTiny = mappingsCache.computeIfAbsent(node.mcVersion(), mc -> {
-                    try {
-                        Path prebuilt = artifacts.mappingsDir().resolve(mc + "-intermediary-to-mojmap.tiny");
-                        if (java.nio.file.Files.exists(prebuilt)) {
-                            return prebuilt;
-                        }
+                Path mappingsTiny = null;
+                if (requiresMappings) {
+                    mappingsTiny = mappingsCache.computeIfAbsent(node.mcVersion(), mc -> {
+                        try {
+                            Path prebuilt = artifacts.mappingsDir().resolve(mc + "-intermediary-to-mojmap.tiny");
+                            if (java.nio.file.Files.exists(prebuilt)) {
+                                return prebuilt;
+                            }
 
-                        MojangMetadata.VersionManifest manifest = metadataSource.fetchManifest();
-                        MojangMetadata.VersionRef ref = manifest.versions.stream()
-                                .filter(v -> mc.equals(v.id))
-                                .findFirst()
-                                .orElseThrow();
-                        MojangMetadata.VersionDetails details = metadataSource.fetchVersionDetails(ref);
-                        return mappingsService.prepareIntermediaryToMojmap(mc, details, artifacts);
-                    } catch (Exception e) {
-                        throw new RuntimeException(e);
-                    }
-                });
+                            MojangMetadata.VersionManifest manifest = metadataSource.fetchManifest();
+                            MojangMetadata.VersionRef ref = manifest.versions.stream()
+                                    .filter(v -> mc.equals(v.id))
+                                    .findFirst()
+                                    .orElseThrow();
+                            MojangMetadata.VersionDetails details = metadataSource.fetchVersionDetails(ref);
+                            return mappingsService.prepareIntermediaryToMojmap(mc, details, artifacts);
+                        } catch (Exception e) {
+                            throw new RuntimeException(e);
+                        }
+                    });
+                }
 
                 List<Path> libClasspath;
                 try {
@@ -99,11 +104,17 @@ public final class TestPipelineRunner {
                 Path remappedXaerolib = xaerolibJar == null ? null : artifacts.remappedDir().resolve("xaerolib").resolve(node.id() + "-xaerolib.jar");
 
                 try {
-                    if (xaerolibJar != null) {
-                        remapper.remapJar(xaerolibJar, remappedXaerolib, mappingsTiny, libClasspath);
+                    if (requiresMappings) {
+                        if (xaerolibJar != null) {
+                            remapper.remapJarWithResources(xaerolibJar, remappedXaerolib, mappingsTiny, libClasspath);
+                        }
+                        remapper.remapJarWithResources(mods.minimapJar(), remappedMinimap, mappingsTiny, libClasspath);
+                        remapper.remapJarWithResources(mods.worldmapJar(), remappedWorldmap, mappingsTiny, libClasspath);
+                    } else {
+                        remappedMinimap = mods.minimapJar();
+                        remappedWorldmap = mods.worldmapJar();
+                        remappedXaerolib = xaerolibJar;
                     }
-                    remapper.remapJar(mods.minimapJar(), remappedMinimap, mappingsTiny, libClasspath);
-                    remapper.remapJar(mods.worldmapJar(), remappedWorldmap, mappingsTiny, libClasspath);
                 } catch (Exception e) {
                     throw new RuntimeException(e);
                 }

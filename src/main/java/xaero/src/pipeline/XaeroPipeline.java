@@ -13,6 +13,7 @@ import xaero.src.pipeline.mappings.MappingsService;
 import xaero.src.pipeline.remap.Remapper;
 import xaero.src.pipeline.repo.GitRepoWriter;
 import xaero.src.pipeline.repo.GradleTemplateWriter;
+import xaero.src.util.MinecraftVersionFeatures;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -76,6 +77,7 @@ public class XaeroPipeline {
         for (NodeSpec node : orderedNodes) {
             try {
                 log.info("node start {} (MC {})", node.id(), node.mcVersion());
+                boolean requiresMappings = MinecraftVersionFeatures.requiresMappings(node.mcVersion());
                 MinecraftArtifacts mcArtifacts = mcCache.computeIfAbsent(node.mcVersion(), mc -> {
                     try {
                         return mcDownloader.download(mc, artifacts);
@@ -90,31 +92,38 @@ public class XaeroPipeline {
                         throw new RuntimeException(e);
                     }
 
-                    Path mappingsTiny = mappingsCache.computeIfAbsent(node.mcVersion(), mc -> {
+                    Path mappingsTiny = null;
+                    Path mcClasspathJar = mcArtifacts.clientJar();
+                    if (requiresMappings) {
+                        mappingsTiny = mappingsCache.computeIfAbsent(node.mcVersion(), mc -> {
+                            try {
+                                return mappingsService.prepareIntermediaryToMojmap(mc, metadataClient.fetchVersionDetails(
+                                        metadataClient.fetchManifest().versions.stream()
+                                                .filter(v -> mc.equals(v.id))
+                                                .findFirst()
+                                                .orElseThrow()
+                                ), artifacts);
+                            } catch (Exception e) {
+                                throw new RuntimeException(e);
+                            }
+                        });
+
+                        Path intermediaryTiny;
                         try {
-                            return mappingsService.prepareIntermediaryToMojmap(mc, metadataClient.fetchVersionDetails(
-                                    metadataClient.fetchManifest().versions.stream()
-                                            .filter(v -> mc.equals(v.id))
-                                            .findFirst()
-                                            .orElseThrow()
-                            ), artifacts);
+                            intermediaryTiny = mappingsService.prepareIntermediaryTiny(node.mcVersion(), artifacts);
                         } catch (Exception e) {
                             throw new RuntimeException(e);
                         }
-                    });
 
-                    Path intermediaryTiny;
-                    try {
-                        intermediaryTiny = mappingsService.prepareIntermediaryTiny(node.mcVersion(), artifacts);
-                    } catch (Exception e) {
-                        throw new RuntimeException(e);
-                    }
-
-                    Path mcIntermediary = artifacts.remappedDir().resolve("mc").resolve(node.mcVersion() + "-intermediary.jar");
-                    try {
-                        remapper.remapJar(mcArtifacts.clientJar(), mcIntermediary, intermediaryTiny, "official", "intermediary", java.util.Collections.emptyList(), false);
-                    } catch (Exception e) {
-                        throw new RuntimeException(e);
+                        Path mcIntermediary = artifacts.remappedDir().resolve("mc").resolve(node.mcVersion() + "-intermediary.jar");
+                        try {
+                            remapper.remapJar(mcArtifacts.clientJar(), mcIntermediary, intermediaryTiny, "official", "intermediary", java.util.Collections.emptyList(), false);
+                        } catch (Exception e) {
+                            throw new RuntimeException(e);
+                        }
+                        mcClasspathJar = mcIntermediary;
+                    } else {
+                        log.info("skipping mappings/remap for MC {}", node.mcVersion());
                     }
 
                     List<Path> libClasspath;
@@ -123,7 +132,7 @@ public class XaeroPipeline {
                     } catch (Exception e) {
                         throw new RuntimeException(e);
                     }
-                    libClasspath.add(mcIntermediary);
+                    libClasspath.add(mcClasspathJar);
 
                     ModArtifacts mods = new ModArtifacts(
                             artifacts.modsDir().resolve("minimap").resolve(node.mcVersion() + "-" + node.minimapVersion() + ".jar"),
@@ -151,15 +160,21 @@ public class XaeroPipeline {
                     Path remappedXaerolib = xaerolibJar == null ? null : artifacts.remappedDir().resolve("xaerolib").resolve(node.id() + "-xaerolib.jar");
 
                     try {
-                        if (xaerolibJar != null) {
-                            remapper.remapJarWithResources(xaerolibJar, remappedXaerolib, mappingsTiny, libClasspath);
+                        if (requiresMappings) {
+                            if (xaerolibJar != null) {
+                                remapper.remapJarWithResources(xaerolibJar, remappedXaerolib, mappingsTiny, libClasspath);
+                            }
+                            List<Path> modClasspath = new java.util.ArrayList<>(libClasspath);
+                            if (xaerolibJar != null) {
+                                modClasspath.add(xaerolibJar);
+                            }
+                            remapper.remapJarWithResources(mods.minimapJar(), remappedMinimap, mappingsTiny, modClasspath);
+                            remapper.remapJarWithResources(mods.worldmapJar(), remappedWorldmap, mappingsTiny, modClasspath);
+                        } else {
+                            remappedMinimap = mods.minimapJar();
+                            remappedWorldmap = mods.worldmapJar();
+                            remappedXaerolib = xaerolibJar;
                         }
-                        List<Path> modClasspath = new java.util.ArrayList<>(libClasspath);
-                        if (xaerolibJar != null) {
-                            modClasspath.add(xaerolibJar);
-                        }
-                        remapper.remapJarWithResources(mods.minimapJar(), remappedMinimap, mappingsTiny, modClasspath);
-                        remapper.remapJarWithResources(mods.worldmapJar(), remappedWorldmap, mappingsTiny, modClasspath);
                     } catch (Exception e) {
                         throw new RuntimeException(e);
                     }

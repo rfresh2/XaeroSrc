@@ -29,19 +29,20 @@ public final class Main {
                 .clearCacheOnStart(false);
 
         List<String> mcVersions = List.of(
-//            "1.19.2",
-//            "1.19.4",
-//            "1.20.1",
-//            "1.20.4",
-//            "1.20.6",
-//            "1.21.1",
-//            "1.21.3",
-//            "1.21.4",
-//            "1.21.5",
-//            "1.21.8",
-//            "1.21.9",
+            "1.19.2",
+            "1.19.4",
+            "1.20.1",
+            "1.20.4",
+            "1.20.6",
+            "1.21.1",
+            "1.21.3",
+            "1.21.4",
+            "1.21.5",
+            "1.21.8",
+            "1.21.9",
             "1.21.10",
-            "1.21.11"
+            "1.21.11",
+            "26.1.2"
         );
 
         HttpClientUtil http = new HttpClientUtil(config.userAgent(), config.apiToken());
@@ -50,9 +51,9 @@ public final class Main {
         ModrinthVersion[] minimapVersions;
         ModrinthVersion[] fabricApiVersions;
         try {
-            worldmapVersions = modrinth.fetchProjectVersions("xaeros-world-map", ModrinthClient.CachePolicy.PREFER_CACHE);
-            minimapVersions = modrinth.fetchProjectVersions("xaeros-minimap", ModrinthClient.CachePolicy.PREFER_CACHE);
-            fabricApiVersions = modrinth.fetchProjectVersions("fabric-api", ModrinthClient.CachePolicy.PREFER_CACHE);
+            worldmapVersions = modrinth.fetchProjectVersions("xaeros-world-map", ModrinthClient.CachePolicy.FORCE_REFRESH);
+            minimapVersions = modrinth.fetchProjectVersions("xaeros-minimap", ModrinthClient.CachePolicy.FORCE_REFRESH);
+            fabricApiVersions = modrinth.fetchProjectVersions("fabric-api", ModrinthClient.CachePolicy.FORCE_REFRESH);
         } catch (Exception e) {
             throw new RuntimeException("Failed to fetch Modrinth version data", e);
         }
