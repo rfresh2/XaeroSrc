@@ -221,6 +221,9 @@ public class XaeroPipeline {
                         templateValues.put("java_version", Integer.toString(mcArtifacts.javaMajor()));
                         String fabricApi = config.fabricApiVersions().getOrDefault(node.mcVersion(), "");
                         templateValues.put("fabric_api_version", fabricApi);
+                        templateValues.put("loom_plugin_id", requiresMappings ? "net.fabricmc.fabric-loom-remap" : "net.fabricmc.fabric-loom");
+                        templateValues.put("mappings_dependency", requiresMappings ? "mappings(loom.officialMojangMappings())" : "");
+                        templateValues.put("mod_impl", requiresMappings ? "modImplementation" : "implementation");
                         templateWriter.writeTo(staging, templateValues);
 
                         String branchName = node.mcVersion();

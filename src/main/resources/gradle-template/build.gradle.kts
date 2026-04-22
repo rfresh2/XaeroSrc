@@ -1,5 +1,5 @@
 plugins {
-	id("net.fabricmc.fabric-loom-remap") version "1.16-SNAPSHOT"
+	id("${loom_plugin_id}") version "1.16-SNAPSHOT"
 }
 
 repositories {
@@ -9,9 +9,9 @@ repositories {
 
 dependencies {
 	minecraft("com.mojang:minecraft:${project.property("minecraft_version")}")
-	mappings(loom.officialMojangMappings())
-	modImplementation("net.fabricmc:fabric-loader:0.19.2")
-	modImplementation("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_api_version")}+${project.property("minecraft_version")}")
+	${mappings_dependency}
+	${mod_impl}("net.fabricmc:fabric-loader:0.19.2")
+	${mod_impl}("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_api_version")}+${project.property("minecraft_version")}")
 }
 
 java {

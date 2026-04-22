@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class PipelineOfflineIntegrationTest {
@@ -61,6 +62,12 @@ public class PipelineOfflineIntegrationTest {
         Path decompiledWorldmap = base.resolve("artifacts/decompiled/worldmap/" + node.id() + "-worldmap.jar");
         assertTrue(Files.exists(decompiledMinimap));
         assertTrue(Files.exists(decompiledWorldmap));
+
+        Path buildGradle = base.resolve("output/build.gradle.kts");
+        String buildGradleContent = Files.readString(buildGradle);
+        assertTrue(buildGradleContent.contains("id(\"net.fabricmc.fabric-loom\")"));
+        assertFalse(buildGradleContent.contains("net.fabricmc.fabric-loom-remap"));
+        assertFalse(buildGradleContent.contains("mappings(loom.officialMojangMappings())"));
     }
 
     @Test
