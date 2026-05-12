@@ -15,5 +15,4 @@ Enable real-download integration tests:
 - or `./gradlew test -Dxaerosrc.runNetworkTests=true`
 
 ## Cache
-Artifacts are cached in `artifact-store/` by default. Toggle cache clearing via:
-- `new Config(...).clearCacheOnStart(true)`
+Artifacts are cached in `artifact-store/`
