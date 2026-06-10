@@ -1,16 +1,22 @@
 package xaero.src.pipeline;
 
+import org.eclipse.jgit.lib.ObjectId;
+import xaero.src.config.Config;
 import xaero.src.model.NodeGraph;
 import xaero.src.model.NodeSpec;
+import xaero.src.pipeline.decompile.DecompiledMerger;
 import xaero.src.pipeline.decompile.Decompiler;
 import xaero.src.pipeline.download.*;
 import xaero.src.pipeline.mappings.MappingsService;
 import xaero.src.pipeline.remap.Remapper;
+import xaero.src.pipeline.repo.GitRepoWriter;
+import xaero.src.pipeline.repo.GradleTemplateWriter;
 import xaero.src.plan.BranchPlan;
 import xaero.src.plan.BranchPlanner;
 import xaero.src.util.FilesUtil;
 import xaero.src.util.MinecraftVersionFeatures;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -21,7 +27,8 @@ public final class TestPipelineRunner {
     private TestPipelineRunner() {}
 
     public static void run(XaeroPipeline pipeline, Downloader downloader, MojangMetadataSource metadataSource) {
-        NodeGraph graph = NodeGraph.build(((XaeroPipelineAccessor) pipeline).getConfig().nodes());
+        Config config = ((XaeroPipelineAccessor) pipeline).getConfig();
+        NodeGraph graph = NodeGraph.build(config.nodes());
         List<BranchPlan> plans = BranchPlanner.planByMcVersion(graph.topoOrder());
 
         MinecraftDownloader mcDownloader = new MinecraftDownloader(metadataSource, downloader);
@@ -29,115 +36,191 @@ public final class TestPipelineRunner {
         MappingsService mappingsService = new MappingsService(downloader);
         Remapper remapper = new Remapper();
         Decompiler decompiler = new Decompiler();
+        DecompiledMerger merger = new DecompiledMerger();
+        GradleTemplateWriter templateWriter = new GradleTemplateWriter(Path.of("src/main/resources/gradle-template"));
 
         Map<String, MinecraftArtifacts> mcCache = new HashMap<>();
         Map<String, Path> mappingsCache = new HashMap<>();
+        Map<String, ObjectId> branchHeads = new HashMap<>();
+        Map<String, ObjectId> nodeCommits = new HashMap<>();
 
         ArtifactPaths artifacts = pipeline.artifacts();
+        GitRepoWriter repoWriter;
+        try {
+            deleteTree(config.outputDir());
+            repoWriter = new GitRepoWriter(config.outputDir());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
 
-        for (BranchPlan plan : plans) {
-            for (NodeSpec node : plan.nodes()) {
-                boolean requiresMappings = MinecraftVersionFeatures.requiresMappings(node.mcVersion());
-                MinecraftArtifacts mcArtifacts = mcCache.computeIfAbsent(node.mcVersion(), mc -> {
-                    try {
-                        return mcDownloader.download(mc, artifacts);
-                    } catch (Exception e) {
-                        throw new RuntimeException(e);
-                    }
-                });
-
-                try {
-                    modDownloader.download(node, artifacts);
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-
-                Path mappingsTiny = null;
-                if (requiresMappings) {
-                    mappingsTiny = mappingsCache.computeIfAbsent(node.mcVersion(), mc -> {
+        try {
+            for (BranchPlan plan : plans) {
+                for (NodeSpec node : plan.nodes()) {
+                    boolean requiresMappings = MinecraftVersionFeatures.requiresMappings(node.mcVersion());
+                    MinecraftArtifacts mcArtifacts = mcCache.computeIfAbsent(node.mcVersion(), mc -> {
                         try {
-                            Path prebuilt = artifacts.mappingsDir().resolve(mc + "-intermediary-to-mojmap.tiny");
-                            if (java.nio.file.Files.exists(prebuilt)) {
-                                return prebuilt;
-                            }
-
-                            MojangMetadata.VersionManifest manifest = metadataSource.fetchManifest();
-                            MojangMetadata.VersionRef ref = manifest.versions.stream()
-                                    .filter(v -> mc.equals(v.id))
-                                    .findFirst()
-                                    .orElseThrow();
-                            MojangMetadata.VersionDetails details = metadataSource.fetchVersionDetails(ref);
-                            return mappingsService.prepareIntermediaryToMojmap(mc, details, artifacts);
+                            return mcDownloader.download(mc, artifacts);
                         } catch (Exception e) {
                             throw new RuntimeException(e);
                         }
                     });
-                }
 
-                List<Path> libClasspath;
-                try {
-                    libClasspath = FilesUtil.listJars(mcArtifacts.librariesDir());
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-                libClasspath.add(mcArtifacts.clientJar());
-
-                ModArtifacts mods = new ModArtifacts(
-                        artifacts.modsDir().resolve("minimap").resolve(node.mcVersion() + "-" + node.minimapVersion() + ".jar"),
-                        artifacts.modsDir().resolve("worldmap").resolve(node.mcVersion() + "-" + node.worldmapVersion() + ".jar"),
-                        null
-                );
-
-                XaerolibBundledResolver.Resolution bundledXaerolib;
-                try {
-                    bundledXaerolib = XaerolibBundledResolver.resolve(
-                            List.of(mods.minimapJar(), mods.worldmapJar()),
-                            artifacts.modsDir().resolve("xaerolib")
-                    );
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-                Path xaerolibJar = bundledXaerolib == null ? null : bundledXaerolib.jarPath();
-
-                Path remappedMinimap = artifacts.remappedDir().resolve("minimap").resolve(node.id() + "-minimap.jar");
-                Path remappedWorldmap = artifacts.remappedDir().resolve("worldmap").resolve(node.id() + "-worldmap.jar");
-                Path remappedXaerolib = xaerolibJar == null ? null : artifacts.remappedDir().resolve("xaerolib").resolve(node.id() + "-xaerolib.jar");
-
-                try {
-                    if (requiresMappings) {
-                        if (xaerolibJar != null) {
-                            remapper.remapJarWithResources(xaerolibJar, remappedXaerolib, mappingsTiny, libClasspath);
+                        try {
+                            modDownloader.download(node, artifacts);
+                        } catch (Exception e) {
+                            throw new RuntimeException(e);
                         }
-                        remapper.remapJarWithResources(mods.minimapJar(), remappedMinimap, mappingsTiny, libClasspath);
-                        remapper.remapJarWithResources(mods.worldmapJar(), remappedWorldmap, mappingsTiny, libClasspath);
-                    } else {
-                        remappedMinimap = mods.minimapJar();
-                        remappedWorldmap = mods.worldmapJar();
-                        remappedXaerolib = xaerolibJar;
+
+                    Path mappingsTiny = null;
+                    if (requiresMappings) {
+                        mappingsTiny = mappingsCache.computeIfAbsent(node.mcVersion(), mc -> {
+                            try {
+                                Path prebuilt = artifacts.mappingsDir().resolve(mc + "-intermediary-to-mojmap.tiny");
+                                if (Files.exists(prebuilt)) {
+                                    return prebuilt;
+                                }
+
+                                MojangMetadata.VersionManifest manifest = metadataSource.fetchManifest();
+                                MojangMetadata.VersionRef ref = manifest.versions.stream()
+                                        .filter(v -> mc.equals(v.id))
+                                        .findFirst()
+                                        .orElseThrow();
+                                MojangMetadata.VersionDetails details = metadataSource.fetchVersionDetails(ref);
+                                return mappingsService.prepareIntermediaryToMojmap(mc, details, artifacts);
+                            } catch (Exception e) {
+                                throw new RuntimeException(e);
+                            }
+                        });
                     }
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
 
-                List<Path> decompileClasspath = new ArrayList<>(libClasspath);
-                if (remappedXaerolib != null) {
-                    decompileClasspath.add(remappedXaerolib);
-                }
+                    List<Path> libClasspath;
+                    try {
+                        libClasspath = FilesUtil.listJars(mcArtifacts.librariesDir());
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                    libClasspath.add(mcArtifacts.clientJar());
 
-                Path decompiledMinimap = artifacts.decompiledDir().resolve("minimap").resolve(node.id() + "-minimap.jar");
-                Path decompiledWorldmap = artifacts.decompiledDir().resolve("worldmap").resolve(node.id() + "-worldmap.jar");
-                Path decompiledXaerolib = remappedXaerolib == null ? null : artifacts.decompiledDir().resolve("xaerolib").resolve(node.id() + "-xaerolib.jar");
+                    ModArtifacts mods = new ModArtifacts(
+                            artifacts.modsDir().resolve("minimap").resolve(node.mcVersion() + "-" + node.minimapVersion() + ".jar"),
+                            artifacts.modsDir().resolve("worldmap").resolve(node.mcVersion() + "-" + node.worldmapVersion() + ".jar"),
+                            null
+                    );
 
-                try {
+                    XaerolibBundledResolver.Resolution bundledXaerolib;
+                    try {
+                        bundledXaerolib = XaerolibBundledResolver.resolve(
+                                List.of(mods.minimapJar(), mods.worldmapJar()),
+                                artifacts.modsDir().resolve("xaerolib")
+                        );
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                    Path xaerolibJar = bundledXaerolib == null ? null : bundledXaerolib.jarPath();
+
+                    Path remappedMinimap = artifacts.remappedDir().resolve("minimap").resolve(node.id() + "-minimap.jar");
+                    Path remappedWorldmap = artifacts.remappedDir().resolve("worldmap").resolve(node.id() + "-worldmap.jar");
+                    Path remappedXaerolib = xaerolibJar == null ? null : artifacts.remappedDir().resolve("xaerolib").resolve(node.id() + "-xaerolib.jar");
+
+                    try {
+                        if (requiresMappings) {
+                            if (xaerolibJar != null) {
+                                remapper.remapJarWithResources(xaerolibJar, remappedXaerolib, mappingsTiny, libClasspath);
+                            }
+                            remapper.remapJarWithResources(mods.minimapJar(), remappedMinimap, mappingsTiny, libClasspath);
+                            remapper.remapJarWithResources(mods.worldmapJar(), remappedWorldmap, mappingsTiny, libClasspath);
+                        } else {
+                            remappedMinimap = mods.minimapJar();
+                            remappedWorldmap = mods.worldmapJar();
+                            remappedXaerolib = xaerolibJar;
+                        }
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+
+                    List<Path> decompileClasspath = new ArrayList<>(libClasspath);
                     if (remappedXaerolib != null) {
-                        decompiler.decompileJar(remappedXaerolib, decompiledXaerolib, decompileClasspath, mappingsTiny);
+                        decompileClasspath.add(remappedXaerolib);
                     }
-                    decompiler.decompileJar(remappedMinimap, decompiledMinimap, decompileClasspath, mappingsTiny);
-                    decompiler.decompileJar(remappedWorldmap, decompiledWorldmap, decompileClasspath, mappingsTiny);
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
+
+                    Path decompiledMinimap = artifacts.decompiledDir().resolve("minimap").resolve(node.id() + "-minimap.jar");
+                    Path decompiledWorldmap = artifacts.decompiledDir().resolve("worldmap").resolve(node.id() + "-worldmap.jar");
+                    Path decompiledXaerolib = remappedXaerolib == null ? null : artifacts.decompiledDir().resolve("xaerolib").resolve(node.id() + "-xaerolib.jar");
+
+                    try {
+                        if (remappedXaerolib != null) {
+                            decompiler.decompileJar(remappedXaerolib, decompiledXaerolib, decompileClasspath, mappingsTiny);
+                        }
+                        decompiler.decompileJar(remappedMinimap, decompiledMinimap, decompileClasspath, mappingsTiny);
+                        decompiler.decompileJar(remappedWorldmap, decompiledWorldmap, decompileClasspath, mappingsTiny);
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+
+                    try {
+                        Path staging = Path.of("build", "staging-test", node.id());
+                        deleteTree(staging);
+
+                        List<Path> decompiledList = decompiledXaerolib == null
+                                ? List.of(decompiledMinimap, decompiledWorldmap)
+                                : List.of(decompiledXaerolib, decompiledMinimap, decompiledWorldmap);
+                        merger.mergeToGradleProject(staging, decompiledList);
+
+                        List<Path> jarPaths = remappedXaerolib == null
+                                ? List.of(remappedMinimap, remappedWorldmap)
+                                : List.of(remappedXaerolib, remappedMinimap, remappedWorldmap);
+                        merger.copyResourcesFromJars(staging.resolve("src/main/resources"), jarPaths);
+
+                        Map<String, String> templateValues = new HashMap<>();
+                        templateValues.put("minecraft_version", node.mcVersion());
+                        templateValues.put("java_version", Integer.toString(mcArtifacts.javaMajor()));
+                        templateValues.put("fabric_api_version", config.fabricApiVersions().getOrDefault(node.mcVersion(), ""));
+                        templateValues.put("loom_plugin_id", requiresMappings ? "net.fabricmc.fabric-loom-remap" : "net.fabricmc.fabric-loom");
+                        templateValues.put("mappings_dependency", requiresMappings ? "mappings(loom.officialMojangMappings())" : "");
+                        templateValues.put("mod_impl", requiresMappings ? "modImplementation" : "implementation");
+                        templateWriter.writeTo(staging, templateValues);
+
+                        String branchName = node.mcVersion();
+                        ObjectId startPoint = branchHeads.get(branchName);
+                        if (startPoint == null && node.parentId() != null) {
+                            startPoint = nodeCommits.get(node.parentId());
+                        }
+                        if (startPoint == null) {
+                            startPoint = repoWriter.resolve("HEAD");
+                        }
+                        repoWriter.checkoutBranch(branchName, startPoint);
+                        repoWriter.clearWorkingTree();
+                        repoWriter.copyFrom(staging);
+                        repoWriter.commitAll("WM%s MM%s (%s)".formatted(node.worldmapVersion(), node.minimapVersion(), node.mcVersion()), node.commitTime());
+                        ObjectId commitId = repoWriter.resolve("HEAD");
+                        nodeCommits.put(node.id(), commitId);
+                        for (String mcVersion : node.mcVersions()) {
+                            branchHeads.put(mcVersion, commitId);
+                            repoWriter.setBranchHead(mcVersion, commitId);
+                        }
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
                 }
             }
+        } finally {
+            repoWriter.close();
+        }
+    }
+
+    private static void deleteTree(Path root) throws Exception {
+        if (!Files.exists(root)) {
+            return;
+        }
+        try (var stream = Files.walk(root)) {
+            stream.sorted((a, b) -> b.getNameCount() - a.getNameCount())
+                    .forEach(path -> {
+                        try {
+                            Files.deleteIfExists(path);
+                        } catch (Exception e) {
+                            throw new RuntimeException(e);
+                        }
+                    });
         }
     }
 }

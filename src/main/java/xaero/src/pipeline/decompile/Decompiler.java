@@ -42,7 +42,7 @@ public final class Decompiler {
         options.put(IFernflowerPreferences.TRY_LOOP_FIX, "1");
 
         if (mappingsTiny != null) {
-            options.put(IFabricJavadocProvider.PROPERTY_NAME, new TinyJavadocProvider(mappingsTiny.toFile()));
+            options.put(IFabricJavadocProvider.PROPERTY_NAME, new TinyJavadocProvider(mappingsTiny.toFile(), "named"));
         }
 
         log.info("decompile {} -> {}", inputJar.getFileName(), outputJar.getFileName());
