@@ -19,6 +19,7 @@ import xaero.src.util.MinecraftVersionFeatures;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -61,11 +62,11 @@ public class XaeroPipeline {
         GradleTemplateWriter fabricTemplateWriter = new GradleTemplateWriter(Path.of("src/main/resources/gradle-template"));
         GradleTemplateWriter forgeTemplateWriter = new GradleTemplateWriter(Path.of("src/main/resources/forgegradle-template"));
 
-        java.util.Map<String, MinecraftArtifacts> mcCache = new java.util.HashMap<>();
-        java.util.Map<String, Path> mappingsCache = new java.util.HashMap<>();
-        java.util.Map<String, McpMappingsService.Mappings> mcpMappingsCache = new java.util.HashMap<>();
-        java.util.Map<String, ObjectId> branchHeads = new java.util.HashMap<>();
-        java.util.Map<String, ObjectId> nodeCommits = new java.util.HashMap<>();
+        Map<String, MinecraftArtifacts> mcCache = new HashMap<>();
+        Map<String, Path> mappingsCache = new HashMap<>();
+        Map<String, McpMappingsService.Mappings> mcpMappingsCache = new HashMap<>();
+        Map<String, ObjectId> branchHeads = new HashMap<>();
+        Map<String, ObjectId> nodeCommits = new HashMap<>();
 
         try {
             deleteTree(config.outputDir());
@@ -284,7 +285,7 @@ public class XaeroPipeline {
                         }
                         merger.copyResourcesFromJars(staging.resolve("src/main/resources"), jarPaths);
 
-                        Map<String, String> templateValues = new java.util.HashMap<>();
+                        Map<String, String> templateValues = new HashMap<>();
                         templateValues.put("minecraft_version", node.mcVersion());
                         templateValues.put("java_version", Integer.toString(
                                 MinecraftVersionFeatures.outputJavaMajor(node.loader(), node.mcVersion(), mcArtifacts.javaMajor())

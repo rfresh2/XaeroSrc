@@ -18,6 +18,8 @@ import java.util.*;
 public final class Main {
 
     public static void main(String[] args) {
+        System.setProperty("org.slf4j.simpleLogger.showDateTime", "true");
+        System.setProperty("org.slf4j.simpleLogger.dateTimeFormat", "[yyy/MM/dd HH:mm:ss.SSS]");
         // Choose one:
         // Config config = buildConfigManual();
         Config config = buildConfigFromModrinth();

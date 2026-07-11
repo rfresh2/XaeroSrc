@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.time.ZoneId;
 
@@ -97,7 +98,7 @@ public final class GitRepoWriter {
                 Path dest = repoDir.resolve(rel.toString());
                 try {
                     Files.createDirectories(dest.getParent());
-                    Files.copy(src, dest, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    Files.copy(src, dest, StandardCopyOption.REPLACE_EXISTING);
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 }
@@ -111,8 +112,7 @@ public final class GitRepoWriter {
 
     public void commitAll(String message, Instant commitTime) throws GitAPIException {
         log.info("git commit {}", message);
-        git.add().addFilepattern(".").call();
-        git.add().addFilepattern(".").setUpdate(true).call();
+        git.add().addFilepattern(".").setAll(true).call();
         Instant time = commitTime == null ? Instant.now() : commitTime;
         PersonIdent ident = new PersonIdent("xaero", "xaero@local", time, ZoneId.systemDefault());
         git.commit()
