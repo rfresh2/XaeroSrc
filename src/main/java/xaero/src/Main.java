@@ -1,10 +1,12 @@
 package xaero.src;
 
 import xaero.src.config.Config;
+import xaero.src.model.ModLoader;
 import xaero.src.model.NodeSpec;
 import xaero.src.modrinth.ModrinthClient;
 import xaero.src.modrinth.ModrinthGraphBuilder;
 import xaero.src.modrinth.ModrinthVersion;
+import xaero.src.modrinth.XaerolibModrinthResolver;
 import xaero.src.pipeline.XaeroPipeline;
 import xaero.src.pipeline.download.HttpClientUtil;
 import xaero.src.util.Checks;
@@ -28,7 +30,7 @@ public final class Main {
         Config config = new Config(Path.of("/mnt/nvme2/code/XaeroDecompiled"), Path.of("artifact-store"))
                 .clearCacheOnStart(false);
 
-        List<String> mcVersions = List.of(
+        List<String> fabricMcVersions = List.of(
             "1.19.2",
             "1.19.4",
             "1.20.1",
@@ -45,27 +47,44 @@ public final class Main {
             "26.1.2",
             "26.2"
         );
+        List<String> forgeMcVersions = List.of("1.12.2");
 
         HttpClientUtil http = new HttpClientUtil(config.userAgent(), config.apiToken());
         ModrinthClient modrinth = new ModrinthClient(http, config.cacheDir().resolve("modrinth"));
         ModrinthVersion[] worldmapVersions;
         ModrinthVersion[] minimapVersions;
         ModrinthVersion[] fabricApiVersions;
+        ModrinthVersion[] xaerolibVersions;
         try {
             worldmapVersions = modrinth.fetchProjectVersions("xaeros-world-map", ModrinthClient.CachePolicy.FORCE_REFRESH);
             minimapVersions = modrinth.fetchProjectVersions("xaeros-minimap", ModrinthClient.CachePolicy.FORCE_REFRESH);
             fabricApiVersions = modrinth.fetchProjectVersions("fabric-api", ModrinthClient.CachePolicy.FORCE_REFRESH);
+            xaerolibVersions = modrinth.fetchProjectVersions("xaerolib", ModrinthClient.CachePolicy.FORCE_REFRESH);
         } catch (Exception e) {
             throw new RuntimeException("Failed to fetch Modrinth version data", e);
         }
 
-        applyFabricApiVersions(config, fabricApiVersions, mcVersions);
+        applyFabricApiVersions(config, fabricApiVersions, fabricMcVersions);
 
-        ModrinthGraphBuilder builder = new ModrinthGraphBuilder(Arrays.asList(worldmapVersions), Arrays.asList(minimapVersions))
+        var forgeBuilder = new ModrinthGraphBuilder(Arrays.asList(worldmapVersions), Arrays.asList(minimapVersions))
+                .loader(ModLoader.FORGE)
                 .pairingWindow(Duration.ofDays(1));
+        var forgeNodes = XaerolibModrinthResolver.attachRequiredForge1122Dependencies(
+                forgeBuilder.build(forgeMcVersions),
+                Arrays.asList(xaerolibVersions)
+        );
+        var forgeBase = forgeNodes.getFirst();
 
-        List<NodeSpec> nodes = builder.build(mcVersions);
-        for (NodeSpec node : nodes) {
+        var fabricBuilder = new ModrinthGraphBuilder(Arrays.asList(worldmapVersions), Arrays.asList(minimapVersions))
+                .loader(ModLoader.FABRIC)
+                .branchBase(forgeBase)
+                .pairingWindow(Duration.ofDays(1));
+        var fabricNodes = fabricBuilder.build(fabricMcVersions);
+
+        for (NodeSpec node : forgeNodes) {
+            config.addNode(node);
+        }
+        for (NodeSpec node : fabricNodes) {
             config.addNode(node);
         }
 

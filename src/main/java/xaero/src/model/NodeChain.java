@@ -93,32 +93,12 @@ public final class NodeChain {
         private void attachBranch(NodeSpec parent, NodeChain branch) {
             NodeSpec root = branch.root();
             if (root.parentId() == null) {
-                NodeSpec.Builder rootBuilder = NodeSpec.builder()
-                        .id(root.id())
-                        .mcVersion(root.mcVersion())
-                        .mcVersions(root.mcVersions())
-                        .worldmapVersion(root.worldmapVersion())
-                        .minimapVersion(root.minimapVersion())
-                        .xaerolibVersion(root.xaerolibVersion())
-                        .minimapUrl(root.minimapUrl())
-                        .worldmapUrl(root.worldmapUrl())
-                        .commitTime(root.commitTime())
-                        .parent(parent);
+                NodeSpec.Builder rootBuilder = root.toBuilder().parent(parent);
                 NodeSpec newRoot = rootBuilder.build();
                 nodes.add(newRoot);
                 NodeSpec prev = newRoot;
                 for (NodeSpec n : branch.nodes().subList(1, branch.nodes().size())) {
-                    NodeSpec.Builder b = NodeSpec.builder()
-                            .id(n.id())
-                            .mcVersion(n.mcVersion())
-                            .mcVersions(n.mcVersions())
-                            .worldmapVersion(n.worldmapVersion())
-                            .minimapVersion(n.minimapVersion())
-                            .xaerolibVersion(n.xaerolibVersion())
-                            .minimapUrl(n.minimapUrl())
-                            .worldmapUrl(n.worldmapUrl())
-                            .commitTime(n.commitTime())
-                            .parent(prev);
+                    NodeSpec.Builder b = n.toBuilder().parent(prev);
                     NodeSpec rebuilt = b.build();
                     nodes.add(rebuilt);
                     prev = rebuilt;
@@ -128,20 +108,9 @@ public final class NodeChain {
             }
         }
 
-        private NodeSpec cloneWithParent(NodeSpec node, NodeSpec parent) {
-            return NodeSpec.builder()
-                    .id(node.id())
-                    .mcVersion(node.mcVersion())
-                    .mcVersions(node.mcVersions())
-                    .worldmapVersion(node.worldmapVersion())
-                    .minimapVersion(node.minimapVersion())
-                    .xaerolibVersion(node.xaerolibVersion())
-                    .minimapUrl(node.minimapUrl())
-                    .worldmapUrl(node.worldmapUrl())
-                    .commitTime(node.commitTime())
-                    .parent(parent)
-                    .build();
-        }
+    private NodeSpec cloneWithParent(NodeSpec node, NodeSpec parent) {
+        return node.toBuilder().parent(parent).build();
+    }
 
         public NodeChain build() {
             if (nodes.isEmpty()) {

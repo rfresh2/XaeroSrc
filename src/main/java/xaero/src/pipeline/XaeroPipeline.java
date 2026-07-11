@@ -4,12 +4,14 @@ import org.eclipse.jgit.lib.ObjectId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import xaero.src.config.Config;
+import xaero.src.model.ModLoader;
 import xaero.src.model.NodeGraph;
 import xaero.src.model.NodeSpec;
 import xaero.src.pipeline.decompile.DecompiledMerger;
 import xaero.src.pipeline.decompile.Decompiler;
 import xaero.src.pipeline.download.*;
 import xaero.src.pipeline.mappings.MappingsService;
+import xaero.src.pipeline.mappings.McpMappingsService;
 import xaero.src.pipeline.remap.Remapper;
 import xaero.src.pipeline.repo.GitRepoWriter;
 import xaero.src.pipeline.repo.GradleTemplateWriter;
@@ -52,13 +54,16 @@ public class XaeroPipeline {
         MinecraftDownloader mcDownloader = new MinecraftDownloader(metadataClient, downloader);
         ModDownloader modDownloader = new ModDownloader(downloader);
         MappingsService mappingsService = new MappingsService(downloader);
+        McpMappingsService mcpMappingsService = new McpMappingsService(downloader);
         Remapper remapper = new Remapper();
         Decompiler decompiler = new Decompiler();
         DecompiledMerger merger = new DecompiledMerger();
-        GradleTemplateWriter templateWriter = new GradleTemplateWriter(Path.of("src/main/resources/gradle-template"));
+        GradleTemplateWriter fabricTemplateWriter = new GradleTemplateWriter(Path.of("src/main/resources/gradle-template"));
+        GradleTemplateWriter forgeTemplateWriter = new GradleTemplateWriter(Path.of("src/main/resources/forgegradle-template"));
 
         java.util.Map<String, MinecraftArtifacts> mcCache = new java.util.HashMap<>();
         java.util.Map<String, Path> mappingsCache = new java.util.HashMap<>();
+        java.util.Map<String, McpMappingsService.Mappings> mcpMappingsCache = new java.util.HashMap<>();
         java.util.Map<String, ObjectId> branchHeads = new java.util.HashMap<>();
         java.util.Map<String, ObjectId> nodeCommits = new java.util.HashMap<>();
 
@@ -77,7 +82,11 @@ public class XaeroPipeline {
         for (NodeSpec node : orderedNodes) {
             try {
                 log.info("node start {} (MC {})", node.id(), node.mcVersion());
-                boolean requiresMappings = MinecraftVersionFeatures.requiresMappings(node.mcVersion());
+                boolean forge1122 = MinecraftVersionFeatures.isForge1122(node.loader(), node.mcVersion());
+                if (node.loader() == ModLoader.FORGE && !forge1122) {
+                    throw new IllegalArgumentException("Only Forge 1.12.2 is supported: " + node.mcVersion());
+                }
+                boolean requiresMappings = !forge1122 && MinecraftVersionFeatures.requiresMappings(node.mcVersion());
                 MinecraftArtifacts mcArtifacts = mcCache.computeIfAbsent(node.mcVersion(), mc -> {
                     try {
                         return mcDownloader.download(mc, artifacts);
@@ -86,15 +95,40 @@ public class XaeroPipeline {
                     }
                 });
 
+                    ModArtifacts mods;
                     try {
-                        modDownloader.download(node, artifacts);
+                        mods = modDownloader.download(node, artifacts);
                     } catch (Exception e) {
                         throw new RuntimeException(e);
                     }
 
                     Path mappingsTiny = null;
                     Path mcClasspathJar = mcArtifacts.clientJar();
-                    if (requiresMappings) {
+                    if (forge1122) {
+                        McpMappingsService.Mappings mcpMappings = mcpMappingsCache.computeIfAbsent(node.mcVersion(), mc -> {
+                            try {
+                                return mcpMappingsService.prepare1122(mcArtifacts.clientJar(), artifacts);
+                            } catch (Exception e) {
+                                throw new RuntimeException(e);
+                            }
+                        });
+                        mappingsTiny = mcpMappings.srgToNamedTiny();
+                        Path mcSrg = artifacts.remappedDir().resolve("mc").resolve(node.mcVersion() + "-srg.jar");
+                        try {
+                            remapper.remapJar(
+                                    mcArtifacts.clientJar(),
+                                    mcSrg,
+                                    mcpMappings.officialToSrgTiny(),
+                                    "official",
+                                    "srg",
+                                    java.util.Collections.emptyList(),
+                                    false
+                            );
+                        } catch (Exception e) {
+                            throw new RuntimeException(e);
+                        }
+                        mcClasspathJar = mcSrg;
+                    } else if (requiresMappings) {
                         mappingsTiny = mappingsCache.computeIfAbsent(node.mcVersion(), mc -> {
                             try {
                                 return mappingsService.prepareIntermediaryToMojmap(mc, metadataClient.fetchVersionDetails(
@@ -134,25 +168,24 @@ public class XaeroPipeline {
                     }
                     libClasspath.add(mcClasspathJar);
 
-                    ModArtifacts mods = new ModArtifacts(
-                            artifacts.modsDir().resolve("minimap").resolve(node.mcVersion() + "-" + node.minimapVersion() + ".jar"),
-                            artifacts.modsDir().resolve("worldmap").resolve(node.mcVersion() + "-" + node.worldmapVersion() + ".jar"),
-                            null
-                    );
-
-                    XaerolibBundledResolver.Resolution bundledXaerolib;
-                    try {
-                        bundledXaerolib = XaerolibBundledResolver.resolve(
-                                List.of(mods.minimapJar(), mods.worldmapJar()),
-                                artifacts.modsDir().resolve("xaerolib")
-                        );
-                    } catch (Exception e) {
-                        throw new RuntimeException(e);
-                    }
-                    Path xaerolibJar = bundledXaerolib == null ? null : bundledXaerolib.jarPath();
-                    String xaerolibVersion = bundledXaerolib == null ? null : bundledXaerolib.version();
-                    if (xaerolibVersion != null) {
-                        log.info("bundled xaerolib {} detected for {}", xaerolibVersion, node.id());
+                    Path xaerolibJar = mods.xaerolibJar();
+                    if (xaerolibJar != null) {
+                        log.info("external xaerolib {} selected for {}", node.xaerolibVersion(), node.id());
+                    } else {
+                        XaerolibBundledResolver.Resolution bundledXaerolib;
+                        try {
+                            bundledXaerolib = XaerolibBundledResolver.resolve(
+                                    List.of(mods.minimapJar(), mods.worldmapJar()),
+                                    artifacts.modsDir().resolve("xaerolib")
+                            );
+                        } catch (Exception e) {
+                            throw new RuntimeException(e);
+                        }
+                        xaerolibJar = bundledXaerolib == null ? null : bundledXaerolib.jarPath();
+                        String xaerolibVersion = bundledXaerolib == null ? null : bundledXaerolib.version();
+                        if (xaerolibVersion != null) {
+                            log.info("bundled xaerolib {} detected for {}", xaerolibVersion, node.id());
+                        }
                     }
 
                     Path remappedMinimap = artifacts.remappedDir().resolve("minimap").resolve(node.id() + "-minimap.jar");
@@ -160,7 +193,41 @@ public class XaeroPipeline {
                     Path remappedXaerolib = xaerolibJar == null ? null : artifacts.remappedDir().resolve("xaerolib").resolve(node.id() + "-xaerolib.jar");
 
                     try {
-                        if (requiresMappings) {
+                        if (forge1122) {
+                            if (xaerolibJar != null) {
+                                remapper.remapJar(
+                                        xaerolibJar,
+                                        remappedXaerolib,
+                                        mappingsTiny,
+                                        "srg",
+                                        "named",
+                                        libClasspath,
+                                        true
+                                );
+                            }
+                            List<Path> modClasspath = new java.util.ArrayList<>(libClasspath);
+                            if (xaerolibJar != null) {
+                                modClasspath.add(xaerolibJar);
+                            }
+                            remapper.remapJar(
+                                    mods.minimapJar(),
+                                    remappedMinimap,
+                                    mappingsTiny,
+                                    "srg",
+                                    "named",
+                                    modClasspath,
+                                    true
+                            );
+                            remapper.remapJar(
+                                    mods.worldmapJar(),
+                                    remappedWorldmap,
+                                    mappingsTiny,
+                                    "srg",
+                                    "named",
+                                    modClasspath,
+                                    true
+                            );
+                        } else if (requiresMappings) {
                             if (xaerolibJar != null) {
                                 remapper.remapJarWithResources(xaerolibJar, remappedXaerolib, mappingsTiny, libClasspath);
                             }
@@ -200,6 +267,7 @@ public class XaeroPipeline {
 
                     try {
                         Path staging = Path.of("build", "staging", node.id());
+                        deleteTree(staging);
 
                         List<Path> decompiledList;
                         if (decompiledXaerolib != null) {
@@ -218,13 +286,19 @@ public class XaeroPipeline {
 
                         Map<String, String> templateValues = new java.util.HashMap<>();
                         templateValues.put("minecraft_version", node.mcVersion());
-                        templateValues.put("java_version", Integer.toString(mcArtifacts.javaMajor()));
-                        String fabricApi = config.fabricApiVersions().getOrDefault(node.mcVersion(), "");
-                        templateValues.put("fabric_api_version", fabricApi);
-                        templateValues.put("loom_plugin_id", requiresMappings ? "net.fabricmc.fabric-loom-remap" : "net.fabricmc.fabric-loom");
-                        templateValues.put("mappings_dependency", requiresMappings ? "mappings(loom.officialMojangMappings())" : "");
-                        templateValues.put("mod_impl", requiresMappings ? "modImplementation" : "implementation");
-                        templateWriter.writeTo(staging, templateValues);
+                        templateValues.put("java_version", Integer.toString(
+                                MinecraftVersionFeatures.outputJavaMajor(node.loader(), node.mcVersion(), mcArtifacts.javaMajor())
+                        ));
+                        if (forge1122) {
+                            forgeTemplateWriter.writeTo(staging, templateValues);
+                        } else {
+                            String fabricApi = config.fabricApiVersions().getOrDefault(node.mcVersion(), "");
+                            templateValues.put("fabric_api_version", fabricApi);
+                            templateValues.put("loom_plugin_id", requiresMappings ? "net.fabricmc.fabric-loom-remap" : "net.fabricmc.fabric-loom");
+                            templateValues.put("mappings_dependency", requiresMappings ? "mappings(loom.officialMojangMappings())" : "");
+                            templateValues.put("mod_impl", requiresMappings ? "modImplementation" : "implementation");
+                            fabricTemplateWriter.writeTo(staging, templateValues);
+                        }
 
                         String branchName = node.mcVersion();
                         ObjectId startPoint = branchHeads.get(branchName);

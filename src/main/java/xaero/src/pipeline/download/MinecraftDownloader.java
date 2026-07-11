@@ -7,6 +7,7 @@ import xaero.src.pipeline.download.MojangMetadata.Download;
 import xaero.src.pipeline.download.MojangMetadata.VersionDetails;
 import xaero.src.pipeline.download.MojangMetadata.VersionManifest;
 import xaero.src.pipeline.download.MojangMetadata.VersionRef;
+import xaero.src.util.MinecraftVersionFeatures;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -41,6 +42,10 @@ public final class MinecraftDownloader {
         }
 
         log.info("minecraft download done (MC {})", mcVersion);
-        return new MinecraftArtifacts(mcVersion, clientJar, artifacts.librariesDir(), details.javaVersion.majorVersion);
+        int javaMajor = details.javaVersion == null ? 0 : details.javaVersion.majorVersion;
+        if (javaMajor <= 0) {
+            javaMajor = MinecraftVersionFeatures.outputJavaMajor(null, mcVersion, 0);
+        }
+        return new MinecraftArtifacts(mcVersion, clientJar, artifacts.librariesDir(), javaMajor);
     }
 }

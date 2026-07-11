@@ -4,6 +4,9 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 
 public final class GradleTemplateWriter {
@@ -14,22 +17,33 @@ public final class GradleTemplateWriter {
     }
 
     public void writeTo(Path outputRoot, Map<String, String> values) throws IOException {
-        copyTemplate(outputRoot.resolve("settings.gradle.kts"), templateRoot.resolve("settings.gradle.kts"), values);
-        copyTemplate(outputRoot.resolve("build.gradle.kts"), templateRoot.resolve("build.gradle.kts"), values);
-        copyTemplate(outputRoot.resolve("gradle.properties"), templateRoot.resolve("gradle.properties"), values);
+        List<Path> sources;
+        try (var stream = Files.walk(templateRoot)) {
+            sources = stream.filter(Files::isRegularFile)
+                    .sorted(Comparator.naturalOrder())
+                    .toList();
+        }
 
-        Files.copy(templateRoot.resolve("gradlew"), outputRoot.resolve("gradlew"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-        Files.copy(templateRoot.resolve("gradlew.bat"), outputRoot.resolve("gradlew.bat"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-        Files.copy(templateRoot.resolve("gitignore"), outputRoot.resolve(".gitignore"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        for (var source : sources) {
+            var relativePath = templateRoot.relativize(source);
+            if ("gitignore".equals(relativePath.getFileName().toString())) {
+                relativePath = relativePath.resolveSibling(".gitignore");
+            }
+            var target = outputRoot.resolve(relativePath);
+            Files.createDirectories(target.getParent());
+            if (isBinary(source)) {
+                Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
+            } else {
+                copyTemplate(target, source, values);
+            }
+            if (Files.isExecutable(source)) {
+                target.toFile().setExecutable(true, false);
+            }
+        }
+    }
 
-        Path gradleDir = outputRoot.resolve("gradle");
-        Files.createDirectories(gradleDir);
-        Files.copy(templateRoot.resolve("gradle/gradle-daemon-jvm.properties"), gradleDir.resolve("gradle-daemon-jvm.properties"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-
-        Path wrapperDir = gradleDir.resolve("wrapper");
-        Files.createDirectories(wrapperDir);
-        Files.copy(templateRoot.resolve("gradle/wrapper/gradle-wrapper.properties"), wrapperDir.resolve("gradle-wrapper.properties"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-        Files.copy(templateRoot.resolve("gradle/wrapper/gradle-wrapper.jar"), wrapperDir.resolve("gradle-wrapper.jar"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+    private static boolean isBinary(Path source) {
+        return source.getFileName().toString().endsWith(".jar");
     }
 
     private void copyTemplate(Path target, Path source, Map<String, String> values) throws IOException {

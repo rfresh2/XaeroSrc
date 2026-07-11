@@ -5,22 +5,26 @@ import java.util.Objects;
 public final class NodeSpec {
     private final String id;
     private final String mcVersion;
+    private final ModLoader loader;
     private final java.util.Set<String> mcVersions;
     private final String worldmapVersion;
     private final String minimapVersion;
     private final String xaerolibVersion;
     private final String minimapUrl;
     private final String worldmapUrl;
+    private final String xaerolibUrl;
     private final java.time.Instant commitTime;
     private final String parentId;
 
     private NodeSpec(Builder builder) {
         this.mcVersion = Objects.requireNonNull(builder.mcVersion, "mcVersion");
+        this.loader = Objects.requireNonNullElseGet(builder.loader, () -> ModLoader.defaultForMinecraftVersion(this.mcVersion));
         this.worldmapVersion = Objects.requireNonNull(builder.worldmapVersion, "worldmapVersion");
         this.minimapVersion = Objects.requireNonNull(builder.minimapVersion, "minimapVersion");
         this.xaerolibVersion = builder.xaerolibVersion;
         this.minimapUrl = builder.minimapUrl;
         this.worldmapUrl = builder.worldmapUrl;
+        this.xaerolibUrl = builder.xaerolibUrl;
         this.commitTime = builder.commitTime;
         this.parentId = builder.parentId;
         this.id = Objects.requireNonNullElse(builder.id, "%s-%s-%s".formatted(mcVersion, worldmapVersion, minimapVersion));
@@ -45,12 +49,14 @@ public final class NodeSpec {
     public static final class Builder {
         private String id;
         private String mcVersion;
+        private ModLoader loader;
         private java.util.Set<String> mcVersions;
         private String worldmapVersion;
         private String minimapVersion;
         private String xaerolibVersion;
         private String minimapUrl;
         private String worldmapUrl;
+        private String xaerolibUrl;
         private java.time.Instant commitTime;
         private String parentId;
 
@@ -64,6 +70,11 @@ public final class NodeSpec {
 
         public Builder mcVersion(String mcVersion) {
             this.mcVersion = mcVersion;
+            return this;
+        }
+
+        public Builder loader(ModLoader loader) {
+            this.loader = loader;
             return this;
         }
 
@@ -105,6 +116,11 @@ public final class NodeSpec {
             return this;
         }
 
+        public Builder xaerolibUrl(String xaerolibUrl) {
+            this.xaerolibUrl = xaerolibUrl;
+            return this;
+        }
+
         public Builder commitTime(java.time.Instant commitTime) {
             this.commitTime = commitTime;
             return this;
@@ -136,6 +152,8 @@ public final class NodeSpec {
 
     public String mcVersion() { return mcVersion; }
 
+    public ModLoader loader() { return loader; }
+
     public java.util.Set<String> mcVersions() { return mcVersions; }
 
     public String worldmapVersion() { return worldmapVersion; }
@@ -148,21 +166,41 @@ public final class NodeSpec {
 
     public String worldmapUrl() { return worldmapUrl; }
 
+    public String xaerolibUrl() { return xaerolibUrl; }
+
     public java.time.Instant commitTime() { return commitTime; }
 
     public String parentId() { return parentId; }
+
+    public Builder toBuilder() {
+        return builder()
+                .id(id)
+                .mcVersion(mcVersion)
+                .loader(loader)
+                .mcVersions(mcVersions)
+                .worldmapVersion(worldmapVersion)
+                .minimapVersion(minimapVersion)
+                .xaerolibVersion(xaerolibVersion)
+                .minimapUrl(minimapUrl)
+                .worldmapUrl(worldmapUrl)
+                .xaerolibUrl(xaerolibUrl)
+                .commitTime(commitTime)
+                .parentId(parentId);
+    }
 
     @Override
     public String toString() {
         return "NodeSpec{" +
                 "id='" + id + '\'' +
                 ", mcVersion='" + mcVersion + '\'' +
+                ", loader=" + loader +
                 ", mcVersions=" + mcVersions +
                 ", worldmapVersion='" + worldmapVersion + '\'' +
                 ", minimapVersion='" + minimapVersion + '\'' +
                 ", xaerolibVersion='" + xaerolibVersion + '\'' +
                 ", minimapUrl='" + minimapUrl + '\'' +
                 ", worldmapUrl='" + worldmapUrl + '\'' +
+                ", xaerolibUrl='" + xaerolibUrl + '\'' +
                 ", commitTime=" + commitTime +
                 ", parentId='" + parentId + '\'' +
                 '}';

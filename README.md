@@ -1,6 +1,8 @@
 # XaeroSrc
 
-Generates a git repository of decompiled Xaero mod sources across Minecraft/Fabric versions.
+Generates a git repository of decompiled Xaero mod sources across Minecraft versions: Forge 1.12.2 and Fabric releases.
+
+Forge 1.12.2 output uses ForgeGradle, Forge `14.23.5.2864`, Java 8, and MCP stable mappings. Its first generated release is the base commit for generated Fabric branches.
 
 ## Quick Start
 - Configure nodes in `src/main/java/xaero/src/Main.java`

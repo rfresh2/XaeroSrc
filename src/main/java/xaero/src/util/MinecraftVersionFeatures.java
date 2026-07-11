@@ -1,5 +1,7 @@
 package xaero.src.util;
 
+import xaero.src.model.ModLoader;
+
 public final class MinecraftVersionFeatures {
     private static final int REMAP_FREE_MAJOR = 26;
     private static final int REMAP_FREE_MINOR = 1;
@@ -13,6 +15,17 @@ public final class MinecraftVersionFeatures {
             return parts[0] < REMAP_FREE_MAJOR;
         }
         return parts[1] < REMAP_FREE_MINOR;
+    }
+
+    public static boolean isForge1122(ModLoader loader, String mcVersion) {
+        return loader == ModLoader.FORGE && "1.12.2".equals(mcVersion);
+    }
+
+    public static int outputJavaMajor(ModLoader loader, String mcVersion, int detectedJavaMajor) {
+        if ("1.12.2".equals(mcVersion) && (loader == null || loader == ModLoader.FORGE)) {
+            return 8;
+        }
+        return detectedJavaMajor > 0 ? detectedJavaMajor : 17;
     }
 
     private static int[] parseNumericPrefix(String version) {

@@ -1,5 +1,6 @@
 package xaero.src.modrinth;
 
+import xaero.src.model.ModLoader;
 import xaero.src.model.NodeSpec;
 import xaero.src.util.Checks;
 
@@ -12,6 +13,8 @@ public final class ModrinthGraphBuilder {
     private final List<ModrinthVersion> minimapVersions;
     private Duration pairingWindow = Duration.ofDays(1);
     private Set<String> allowedLoaders = Set.of("fabric");
+    private ModLoader nodeLoader = ModLoader.FABRIC;
+    private NodeSpec branchBase;
 
     public ModrinthGraphBuilder(List<ModrinthVersion> worldmapVersions, List<ModrinthVersion> minimapVersions) {
         this.worldmapVersions = worldmapVersions;
@@ -25,6 +28,28 @@ public final class ModrinthGraphBuilder {
 
     public ModrinthGraphBuilder allowedLoaders(Set<String> allowedLoaders) {
         this.allowedLoaders = normalizeSet(allowedLoaders);
+        if (this.allowedLoaders != null && this.allowedLoaders.size() == 1) {
+            var loaderId = this.allowedLoaders.iterator().next();
+            if ("fabric".equals(loaderId)) {
+                this.nodeLoader = ModLoader.FABRIC;
+            } else if ("forge".equals(loaderId)) {
+                this.nodeLoader = ModLoader.FORGE;
+            }
+        }
+        return this;
+    }
+
+    public ModrinthGraphBuilder loader(ModLoader loader) {
+        this.nodeLoader = Objects.requireNonNull(loader, "loader");
+        this.allowedLoaders = Set.of(loader.id());
+        return this;
+    }
+
+    /**
+     * Makes every independently-created MC branch start from the supplied generated node.
+     */
+    public ModrinthGraphBuilder branchBase(NodeSpec branchBase) {
+        this.branchBase = branchBase;
         return this;
     }
 
@@ -45,22 +70,30 @@ public final class ModrinthGraphBuilder {
         java.util.LinkedHashMap<String, NodeSpec> byId = new java.util.LinkedHashMap<>();
         List<TimedNode> prevChain = null;
         for (List<TimedNode> chain : chains) {
+            var root = chain.getFirst();
             if (prevChain == null) {
-                for (TimedNode node : chain) {
+                var rebasedRoot = rebaseRoot(root.node);
+                byId.put(rebasedRoot.id(), rebasedRoot);
+                for (int i = 1; i < chain.size(); i++) {
+                    var node = chain.get(i);
                     byId.putIfAbsent(node.node.id(), node.node);
                 }
                 prevChain = chain;
                 continue;
             }
 
-            TimedNode root = chain.get(0);
             if (root.node.parentId() == null) {
-                TimedNode parent = findLatestBefore(prevChain, root.publishedAt);
-                if (parent == null && !prevChain.isEmpty()) {
-                    parent = prevChain.get(0);
+                NodeSpec rebasedRoot;
+                if (branchBase != null) {
+                    rebasedRoot = copyWithParent(root.node, branchBase);
+                } else {
+                    var parent = findLatestBefore(prevChain, root.publishedAt);
+                    if (parent == null && !prevChain.isEmpty()) {
+                        parent = prevChain.getFirst();
+                    }
+                    Checks.check(parent != null, "No parent found for " + root.node.mcVersion() + " at " + root.publishedAt);
+                    rebasedRoot = copyWithParent(root.node, parent.node);
                 }
-                Checks.check(parent != null, "No parent found for " + root.node.mcVersion() + " at " + root.publishedAt);
-                NodeSpec rebasedRoot = copyWithParent(root.node, parent.node);
                 byId.put(rebasedRoot.id(), rebasedRoot);
                 for (int i = 1; i < chain.size(); i++) {
                     byId.putIfAbsent(chain.get(i).node.id(), chain.get(i).node);
@@ -94,9 +127,10 @@ public final class ModrinthGraphBuilder {
             if (sharedMcs.size() > 1) {
                 NodeSpec shared = sharedNodes.get(sharedKey);
                 if (shared == null) {
-                    String primaryMc = selectPrimaryMc(sharedMcs, requestedOrder);
-                    NodeSpec.Builder builder = NodeSpec.builder()
+                    var primaryMc = selectPrimaryMc(sharedMcs, requestedOrder);
+                    var builder = NodeSpec.builder()
                             .mcVersion(primaryMc)
+                            .loader(nodeLoader)
                             .mcVersions(sharedMcs)
                             .worldmapVersion(pair.worldmap.version)
                             .minimapVersion(pair.minimap.version)
@@ -121,8 +155,9 @@ public final class ModrinthGraphBuilder {
                 continue;
             }
 
-            NodeSpec.Builder builder = NodeSpec.builder()
+            var builder = NodeSpec.builder()
                     .mcVersion(mcVersion)
+                    .loader(nodeLoader)
                     .worldmapVersion(pair.worldmap.version)
                     .minimapVersion(pair.minimap.version)
                     .worldmapUrl(pair.worldmap.url)
@@ -275,18 +310,14 @@ public final class ModrinthGraphBuilder {
     }
 
     private NodeSpec copyWithParent(NodeSpec node, NodeSpec parent) {
-        return NodeSpec.builder()
-                .id(node.id())
-                .mcVersion(node.mcVersion())
-                .mcVersions(node.mcVersions())
-                .worldmapVersion(node.worldmapVersion())
-                .minimapVersion(node.minimapVersion())
-                .xaerolibVersion(node.xaerolibVersion())
-                .minimapUrl(node.minimapUrl())
-                .worldmapUrl(node.worldmapUrl())
-                .commitTime(node.commitTime())
-                .parent(parent)
-                .build();
+        return node.toBuilder().parent(parent).build();
+    }
+
+    private NodeSpec rebaseRoot(NodeSpec node) {
+        if (branchBase == null || node.parentId() != null) {
+            return node;
+        }
+        return copyWithParent(node, branchBase);
     }
 
     private Set<String> normalizeSet(Set<String> input) {
@@ -310,22 +341,23 @@ public final class ModrinthGraphBuilder {
         return value.trim().toLowerCase(Locale.ROOT);
     }
 
-    private String normalizeVersionNumber(String versionNumber) {
+    public static String normalizeVersionNumber(String versionNumber) {
         if (versionNumber == null || versionNumber.isBlank()) {
             return versionNumber;
         }
         String trimmed = versionNumber.trim();
         String lower = trimmed.toLowerCase(Locale.ROOT);
-        if (lower.startsWith("fabric-")) {
+        if (lower.startsWith("fabric-") || lower.startsWith("forge-")) {
             int lastDash = trimmed.lastIndexOf('-');
-            if (lastDash > "fabric-".length() && lastDash < trimmed.length() - 1) {
+            if (lastDash > 0 && lastDash < trimmed.length() - 1) {
                 return trimmed.substring(lastDash + 1);
             }
         }
-        String marker = "_fabric_";
-        int idx = lower.indexOf(marker);
-        if (idx > 0) {
-            return trimmed.substring(0, idx);
+        for (String marker : List.of("_fabric_", "_forge_")) {
+            int idx = lower.indexOf(marker);
+            if (idx > 0) {
+                return trimmed.substring(0, idx);
+            }
         }
         return trimmed;
     }
