@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 public class Forge1122ReleaseGraphTest {
 
     @Test
-    public void buildsNormalizedForgeReleasesAndRootsFabricBranchesAtForgeBase() {
+    public void buildsNormalizedForgeReleasesAndRootsFirstFabricBranchAtForgeBase() {
         var forgeWorldmap = version("1.40.2_Forge_1.12", "2025-12-31T17:10:44Z", "1.12.2", "forge");
         var forgeMinimap = version("25.3.2_Forge_1.12", "2025-12-31T16:43:46Z", "1.12.2", "forge");
         var forgeNodes = new ModrinthGraphBuilder(List.of(forgeWorldmap), List.of(forgeMinimap))
@@ -40,7 +40,43 @@ public class Forge1122ReleaseGraphTest {
                 .build(List.of("1.20.1", "1.20.4"));
 
         assertEquals(forgeBase.id(), fabricNodes.get(0).parentId());
-        assertEquals(forgeBase.id(), fabricNodes.get(1).parentId());
+        assertEquals(fabricNodes.get(0).id(), fabricNodes.get(1).parentId());
+    }
+
+    @Test
+    public void bases263OnLatest262ReleaseBeforeItsFirstReleaseWithRcTags() {
+        var forgeBase = NodeSpec.builder()
+                .mcVersion("1.12.2")
+                .worldmapVersion("1.40.2")
+                .minimapVersion("25.3.2")
+                .build();
+        var worldmap262 = version("fabric-26.2-1.46.0", "2026-09-10T11:32:01.420372Z", "26.2", "fabric");
+        var minimap262 = version("fabric-26.2-26.5.0", "2026-09-10T11:44:27.035690Z", "26.2", "fabric");
+        var latestWorldmap262 = version("fabric-26.2-1.46.1", "2026-09-15T09:26:12.398959Z", "26.2", "fabric");
+        var latestMinimap262 = version("fabric-26.2-26.5.1", "2026-09-15T09:23:45.242883Z", "26.2", "fabric");
+        var worldmap263 = version("fabric-26.3-1.46.2", "2026-09-15T09:26:52.502986Z", "26.3", "fabric");
+        var minimap263 = version("fabric-26.3-26.5.1", "2026-09-15T09:24:13.859015Z", "26.3", "fabric");
+        worldmap263.gameVersions = List.of("26.3-rc-2", "26.3-rc-3", "26.3");
+        minimap263.gameVersions = worldmap263.gameVersions;
+        var futureWorldmap262 = version("fabric-26.2-1.46.3", "2026-09-16T10:00:00Z", "26.2", "fabric");
+        var futureMinimap262 = version("fabric-26.2-26.5.2", "2026-09-16T10:00:00Z", "26.2", "fabric");
+
+        var nodes = new ModrinthGraphBuilder(
+                List.of(futureWorldmap262, worldmap263, latestWorldmap262, worldmap262),
+                List.of(futureMinimap262, minimap263, latestMinimap262, minimap262)
+        ).loader(ModLoader.FABRIC)
+                .branchBase(forgeBase)
+                .build(List.of("26.2", "26.3"));
+
+        assertEquals(4, nodes.size());
+        assertEquals(forgeBase.id(), nodes.get(0).parentId());
+        assertEquals(nodes.get(0).id(), nodes.get(1).parentId());
+        assertEquals(nodes.get(1).id(), nodes.get(2).parentId());
+        var first263 = nodes.get(3);
+        assertEquals("26.3", first263.mcVersion());
+        assertEquals("1.46.2", first263.worldmapVersion());
+        assertEquals("26.5.1", first263.minimapVersion());
+        assertEquals(nodes.get(1).id(), first263.parentId());
     }
 
     @Test

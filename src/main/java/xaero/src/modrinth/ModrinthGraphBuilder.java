@@ -46,7 +46,8 @@ public final class ModrinthGraphBuilder {
     }
 
     /**
-     * Makes every independently-created MC branch start from the supplied generated node.
+     * Makes the first MC branch start from the supplied generated node.
+     * Later branches start from the preceding MC chain in the requested order.
      */
     public ModrinthGraphBuilder branchBase(NodeSpec branchBase) {
         this.branchBase = branchBase;
@@ -83,17 +84,12 @@ public final class ModrinthGraphBuilder {
             }
 
             if (root.node.parentId() == null) {
-                NodeSpec rebasedRoot;
-                if (branchBase != null) {
-                    rebasedRoot = copyWithParent(root.node, branchBase);
-                } else {
-                    var parent = findLatestBefore(prevChain, root.publishedAt);
-                    if (parent == null && !prevChain.isEmpty()) {
-                        parent = prevChain.getFirst();
-                    }
-                    Checks.check(parent != null, "No parent found for " + root.node.mcVersion() + " at " + root.publishedAt);
-                    rebasedRoot = copyWithParent(root.node, parent.node);
+                var parent = findLatestBefore(prevChain, root.publishedAt);
+                if (parent == null && !prevChain.isEmpty()) {
+                    parent = prevChain.getFirst();
                 }
+                Checks.check(parent != null, "No parent found for " + root.node.mcVersion() + " at " + root.publishedAt);
+                var rebasedRoot = copyWithParent(root.node, parent.node);
                 byId.put(rebasedRoot.id(), rebasedRoot);
                 for (int i = 1; i < chain.size(); i++) {
                     byId.putIfAbsent(chain.get(i).node.id(), chain.get(i).node);

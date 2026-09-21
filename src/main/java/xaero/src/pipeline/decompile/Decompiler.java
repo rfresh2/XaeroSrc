@@ -1,6 +1,7 @@
 package xaero.src.pipeline.decompile;
 
 import net.fabricmc.fernflower.api.IFabricJavadocProvider;
+import net.fabricmc.loom.api.decompilers.JavadocStyle;
 import net.fabricmc.loom.decompilers.vineflower.TinyJavadocProvider;
 import net.fabricmc.loom.util.FileSystemUtil;
 import org.jetbrains.java.decompiler.main.Fernflower;
@@ -38,11 +39,9 @@ public final class Decompiler {
         options.put(IFernflowerPreferences.REMOVE_SYNTHETIC, "1");
         options.put(IFernflowerPreferences.LOG_LEVEL, "trace");
         options.put(IFernflowerPreferences.THREADS, Integer.toString(Math.max(1, Runtime.getRuntime().availableProcessors() - 1)));
-        options.put(IFernflowerPreferences.PATTERN_MATCHING, "1");
-        options.put(IFernflowerPreferences.TRY_LOOP_FIX, "1");
 
         if (mappingsTiny != null) {
-            options.put(IFabricJavadocProvider.PROPERTY_NAME, new TinyJavadocProvider(mappingsTiny.toFile(), "named"));
+            options.put(IFabricJavadocProvider.PROPERTY_NAME, new TinyJavadocProvider(mappingsTiny.toFile(), "named", JavadocStyle.MARKDOWN));
         }
 
         log.info("decompile {} -> {}", inputJar.getFileName(), outputJar.getFileName());
