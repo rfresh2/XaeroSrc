@@ -48,7 +48,8 @@ public final class Main {
             "1.21.11",
             "26.1.2",
             "26.2",
-            "26.3"
+            "26.3",
+            "26.4"
         );
         List<String> forgeMcVersions = List.of("1.12.2");
 

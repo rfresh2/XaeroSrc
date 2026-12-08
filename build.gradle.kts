@@ -37,7 +37,7 @@ dependencies {
     implementation("net.fabricmc.unpick:unpick-format-utils:3.0.0-beta.13")
     implementation("org.vineflower:vineflower:1.12.0")
     implementation("org.eclipse.jgit:org.eclipse.jgit:7.+")
-    implementation("org.slf4j:slf4j-simple:2.0.18")
+    implementation("org.slf4j:slf4j-simple:2.0.+")
 
     testImplementation(platform("org.junit:junit-bom:5.14.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
