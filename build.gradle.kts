@@ -20,7 +20,7 @@ repositories {
 
 dependencies {
     implementation("com.google.code.gson:gson:2.14.0")
-    implementation("net.fabricmc:fabric-loader:0.19+")
+    implementation("net.fabricmc:fabric-loader:0.20+")
     val asmVersion = "9.+"
     implementation("org.ow2.asm:asm:$asmVersion")
     implementation("org.ow2.asm:asm-analysis:$asmVersion")
@@ -32,7 +32,7 @@ dependencies {
     implementation("net.fabricmc:class-tweaker:0.3+")
     implementation("net.fabricmc:mapping-io:0.8+")
     implementation("net.fabricmc:lorenz-tiny:4.0.2")
-    implementation("net.fabricmc:fabric-loom:1.18-SNAPSHOT")
+    implementation("net.fabricmc:fabric-loom:1.19-SNAPSHOT")
     implementation("net.fabricmc.unpick:unpick:3.0.0-beta.13")
     implementation("net.fabricmc.unpick:unpick-format-utils:3.0.0-beta.13")
     implementation("org.vineflower:vineflower:1.12.0")
