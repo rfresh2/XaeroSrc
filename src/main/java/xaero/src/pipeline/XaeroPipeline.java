@@ -17,12 +17,12 @@ import xaero.src.pipeline.repo.GitRepoWriter;
 import xaero.src.pipeline.repo.GradleTemplateWriter;
 import xaero.src.util.MinecraftVersionFeatures;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static xaero.src.util.FilesUtil.deleteTree;
 import static xaero.src.util.FilesUtil.listJars;
 
 public class XaeroPipeline {
@@ -76,6 +76,9 @@ public class XaeroPipeline {
         GitRepoWriter repoWriter;
         try {
             repoWriter = new GitRepoWriter(config.outputDir());
+            if (config.gitRemoteUrl() != null) {
+                repoWriter.addOrigin(config.gitRemoteUrl());
+            }
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -337,21 +340,5 @@ public class XaeroPipeline {
 
     public ArtifactPaths artifacts() {
         return artifacts;
-    }
-
-    private static void deleteTree(Path root) throws Exception {
-        if (!Files.exists(root)) {
-            return;
-        }
-        try (var stream = Files.walk(root)) {
-            stream.sorted((a, b) -> b.getNameCount() - a.getNameCount())
-                    .forEach(path -> {
-                        try {
-                            Files.deleteIfExists(path);
-                        } catch (Exception e) {
-                            throw new RuntimeException(e);
-                        }
-                    });
-        }
     }
 }

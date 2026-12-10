@@ -3,8 +3,7 @@
 Generates a git repository of decompiled Xaero mod sources across Minecraft versions: Forge 1.12.2 and Fabric releases.
 
 ## Quick Start
-- Configure nodes in `src/main/java/xaero/src/Main.java`
-- Run: `./gradlew run`
+- `./gradlew run --args="--repo-config=repo-config.json"`
 
 ## Tests
 Local/offline integration tests (default):

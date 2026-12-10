@@ -4,6 +4,7 @@ import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.lib.*;
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
+import org.eclipse.jgit.transport.URIish;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,6 +33,10 @@ public final class GitRepoWriter {
             head.link(Constants.R_HEADS + "main");
         }
         this.git = new Git(repository);
+    }
+
+    public void addOrigin(URIish url) throws GitAPIException {
+        git.remoteAdd().setName(Constants.DEFAULT_REMOTE_NAME).setUri(url).call();
     }
 
     public void checkoutBranch(String branchName, ObjectId startPoint) throws GitAPIException, IOException {

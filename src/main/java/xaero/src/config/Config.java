@@ -1,5 +1,6 @@
 package xaero.src.config;
 
+import org.eclipse.jgit.transport.URIish;
 import xaero.src.model.NodeChain;
 import xaero.src.model.NodeSpec;
 
@@ -9,6 +10,7 @@ import java.util.*;
 public final class Config {
     private final Path outputDir;
     private final Path cacheDir;
+    private URIish gitRemoteUrl;
     private boolean clearCacheOnStart;
     private String userAgent = "github/rfresh2 XaeroSrc/1.0.0 (discord: @rfresh)";
     private String apiToken;
@@ -28,6 +30,15 @@ public final class Config {
 
     public Path outputDir() {
         return outputDir;
+    }
+
+    public URIish gitRemoteUrl() {
+        return gitRemoteUrl;
+    }
+
+    public Config gitRemoteUrl(URIish url) {
+        this.gitRemoteUrl = url;
+        return this;
     }
 
     public Path cacheDir() {
